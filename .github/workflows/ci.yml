@@ -25,4 +25,4 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run --no-sync pytest -q --cov=pipeline --cov=data --cov=metrics --cov=mining --cov=reports --cov-report=term-missing
+      - run: uv run --no-sync pytest -q --cov=pipeline --cov=data --cov=metrics --cov=mining --cov=reports --cov=mcp_server --cov=agent --cov-report=term-missing

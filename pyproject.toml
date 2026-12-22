@@ -43,6 +43,7 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+"tests/*" = ["S101", "S105", "S106", "S608"]
 "data/download.py" = ["S310"]
 "reports/make.py" = ["E501"]
+"mcp_server/server.py" = ["E501"]
