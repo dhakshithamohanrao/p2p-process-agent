@@ -7,9 +7,10 @@ from dataclasses import dataclass
 
 NUMBER = re.compile(r"(?<![\w.])[-−]?\d+(?:[.,]\d+)*(\s?(?:%|percent|per cent|Prozent))?")
 YOUNG = re.compile(
-    r"log ends|end of the log|data ends?|too little time|less time"
-    r"|not (?:had|have) (?:enough )?time|not yet|still open|too (?:recent|young)|recent orders|zu wenig Zeit|weniger Zeit|noch nicht"
-    r"|noch offen|Protokoll endet|Ende des Protokolls|Daten enden|zu jung|junge Bestell",
+    r"log ends|end of the log|data ends?|too little time|less time|not yet|still open"
+    r"|not (?:had|have) (?:enough )?time|too (?:recent|young)|recent orders"
+    r"|zu wenig Zeit|weniger Zeit|noch nicht|noch offen|Protokoll endet|Ende des Protokolls"
+    r"|Daten enden|zu jung|junge Bestell",
     re.IGNORECASE,
 )
 NO_RULE = re.compile(
