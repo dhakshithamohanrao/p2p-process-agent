@@ -38,7 +38,8 @@ Shares are shown as percent for you, so do not add a percent sign. Do not write 
 - For a cause, give the simple gap, the like-for-like gap, its interval (low to high) and the
   verdict in your own words. "uncertain" and "no clear effect" must stay uncertain.
 - For lateness, name the assumed payment term, as a reference to term_days.
-- Say "cleared", not "paid"."""
+- Say "cleared", not "paid".
+- If the results cannot answer the question, set can_answer to false and say what is missing."""
 
 PROPOSE = """Write a short improvement proposal in {language} for a manager to approve, based on the
 answer and results below. Cover the problem, the evidence, the change, the risk and how to measure

@@ -25,6 +25,9 @@ class Scope(BaseModel):
 class Draft(BaseModel):
     """An answer in which every number is a reference."""
 
+    can_answer: bool = Field(
+        default=True, description="false if the results cannot answer the question"
+    )
     text: str = Field(description="Two to five sentences. Every number is {{result_id.field}}.")
     confidence: Literal["high", "medium", "low"]
 

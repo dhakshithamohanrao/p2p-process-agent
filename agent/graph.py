@@ -154,7 +154,7 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
     async def write(state: State) -> State:
         language = state["scope"]["language"]
         if not state["results"]:
-            return {"draft": {"text": "", "confidence": "low"}, "attempts": 2}
+            return {"draft": {"text": "", "confidence": "low", "can_answer": True}, "attempts": 2}
         extra = [f"Results:\n{_data(list(state['results'].values()))}"]
         if state.get("problems"):
             extra.append(
@@ -172,6 +172,10 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
             return {"problems": []}
         kind = state["scope"]["kind"]
         text = state["draft"]["text"]
+        if not state["draft"]["can_answer"]:
+            # A refusal needs no evidence, but it must not contain an invented number either.
+            loose = loose_numbers(text, state["question"])
+            return {"problems": [f"No reference: {', '.join(loose)}."] if loose else []}
         return {"problems": find_problems(text, state["question"], kind, state["results"])}
 
     async def answer(state: State) -> State:
@@ -188,7 +192,7 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
         except UnknownReference:  # only possible without the checks
             text, evidence = state["draft"]["text"], []
         return done | {
-            "status": "answered",
+            "status": "answered" if state["draft"]["can_answer"] else "refused",
             "answer": text,
             "evidence": [asdict(item) for item in evidence],
             "confidence": state["draft"]["confidence"],

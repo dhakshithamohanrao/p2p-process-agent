@@ -1,6 +1,6 @@
 [project]
 name = "p2p-process-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "An AI agent that explains why a purchasing process is slow, proves it with data, and asks before it acts."
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -46,4 +46,5 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "tests/*" = ["S101", "S105", "S106", "S608"]
 "data/download.py" = ["S310"]
 "reports/make.py" = ["E501"]
+"evals/questions.py" = ["E501", "E741"]
 "mcp_server/server.py" = ["E501"]

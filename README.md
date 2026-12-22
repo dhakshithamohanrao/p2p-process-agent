@@ -4,8 +4,8 @@ An AI agent that explains why a purchasing process is slow, proves its answer wi
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
 > **Status: in progress.** The database, the analysis, the tool server and the agent workflow are built
-> and tested (phases 1 to 3). The agent has so far only been tested with recorded model answers. Its
-> accuracy with a real language model is not measured yet, so no score is shown here.
+> and tested (phases 1 to 3). The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
+> baseline are ready too. No language model has answered them yet, so no score is shown here.
 
 ## First finding: payment blocks matter less than they seem
 
@@ -52,6 +52,15 @@ invented number is sent back once and then dropped. A proposal is stored only af
 that exact text.
 
 The same tools work in [other assistants](docs/connect-another-assistant.md).
+
+## How the evaluation stays honest
+
+- The right answers come from [separate pandas code](evals/answers.py) that never uses the metrics
+  library. Both calculations agree on the real data.
+- 80 of the 120 questions stay locked until every choice is written down.
+- The [text-to-SQL baseline](evals/text_to_sql.py) gets the same definitions, the same list of gaps and
+  the same chance to repair a failed call.
+- All questions were written by the project so far. Questions from other people are still to come.
 
 ## Data
 
