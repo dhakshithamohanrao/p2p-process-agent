@@ -3,27 +3,26 @@
 An AI agent that explains why a purchasing process is slow, proves its answer with data, and asks a
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
-> **Status: in progress.** The database, the analysis, the tool server and the agent workflow are built
-> and tested, and so are the early warning list and the web app. The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
-> baseline are ready too. No language model has answered them yet, so no score is shown here.
+> **Status:** the analysis, the tools, the app, the early warning and the simulation work and are tested. No
+> language model has answered the [120 test questions](evals/questions.py) yet, so there is **no score for the
+> agent's answers**. The app is not online yet, and the comparison with a private model is still to come.
 
-## First finding: payment blocks matter less than they seem
+![The app answers a question about payment blocks](docs/images/app.jpg)
 
-Invoices with a payment block take **8.8 days longer** to clear. Compared with invoices from the same
-vendor in the same month, the gap shrinks to **3.4 days, with a 95% interval from 0.7 to 6.8**. Most of
-the simple gap comes from *which vendors* get blocked.
+*A prepared example: the wording was written by hand, and the tools filled in every number.*
 
-![Simple against like-for-like gap](docs/images/payment_block_gap.png)
+## Results
 
-This is the mistake the agent has to avoid. Read the whole [bottleneck report](docs/bottleneck_report.md)
-and the [data report](docs/data_report.md).
+| Question | Answer |
+|---|---|
+| Do payment blocks slow down clearing? | Less than it seems: **8.8 days** in a simple comparison, **3.4 days** (0.7 to 6.8) against the same vendor and month. |
+| Would a second weekly payment run help? | Hardly: **1.6 to 1.7 days** of about 45, in a [simulation](docs/what_if.md) checked on later months. |
+| Can we warn about stuck invoices? | Partly: a simple rule is right for **27.2 of 50** warnings a week, a random list for 13.5. LightGBM reached 32.5, [not a clear win](docs/model_card.md). |
+| Is rework rare? | It depends on what you count: 10.5% of the items, but [18.4% of the orders](docs/order_view.md). |
+| How good are the agent's answers? | **Not measured yet.** |
 
-## Second finding: machine learning did not clearly beat a simple rule
-
-Every Monday, a list names 50 open invoices that may get stuck. On 19 closed weeks, "closest deadline
-first" was right for **27.2 of 50**, and LightGBM for **32.5**. The gain of 5.4 has a 95% interval from
--0.8 to 10.8, so the product uses the simple rule, as [decided beforehand](docs/decisions/003-what-stuck-means.md).
-The [model card](docs/model_card.md) shows where the model fails.
+What follows from this is in the [proposal](docs/proposal_en.md) ([auf Deutsch](docs/proposal_de.md)). Mistakes and dead
+ends are in [What did not work](docs/what_did_not_work.md).
 
 ## The idea
 
@@ -31,7 +30,12 @@ A chatbot connected to a company database gives quick answers that can be wrong.
 model never calculates and never types a number. It chooses a tested tool, and code fills in every
 value from the tool's result.
 
-## Rebuild the database
+![Simple against like-for-like gap](docs/images/payment_block_gap.png)
+
+The simple gap is the mistake the agent has to avoid: much of it comes from *which vendors* get blocked. Read
+the [bottleneck report](docs/bottleneck_report.md) and the [data report](docs/data_report.md).
+
+## Rebuild everything
 
 You need [uv](https://docs.astral.sh/uv/) and about 3 GB of free disk space.
 
@@ -41,21 +45,21 @@ cd p2p-process-agent
 uv run python -m pipeline.build
 uv run python -m reports.make --models
 uv run python -m early_warning.run
+uv run python -m mining.what_if
+uv run python -m mining.order_view
 ```
 
-The first command downloads the log (729 MB, checked by MD5), converts it and compares the result with
-the published totals. The second rebuilds both
-reports and every chart. The third trains the early warning models. The university's server can be slow; a stopped download continues where it ended.
+The first command downloads the log (729 MB, checked by MD5), converts it and compares the result with the
+published totals. The university's server can be slow; a stopped download continues where it ended. The other
+commands repeat every number in this README.
 
 ## The app
-
-![A question, its answer and the evidence](docs/images/app.jpg)
 
 ```
 uv run python serve.py
 ```
 
-It has five pages: Ask, Process map, Early warning, Proposals and Quality. Without a language model, five
+It has six pages: Ask, Process map, Early warning, What if, Proposals and Quality. Without a language model, five
 prepared examples work: their wording is written by hand, and the tools fill in every number. See
 [how to run it in a container or on Azure](docs/deploy.md).
 
