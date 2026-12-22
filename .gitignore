@@ -1,0 +1,30 @@
+# data and databases are rebuilt, never committed
+data/raw/
+data/work/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.part
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# Python and tools
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+
+# personal files
+*.pdf
+.claude/
