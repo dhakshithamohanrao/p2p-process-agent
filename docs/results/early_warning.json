@@ -1,0 +1,384 @@
+{
+  "weeks": 19,
+  "rows": 169397,
+  "invoices": 30302,
+  "stuck_share": 0.26758443183763586,
+  "against_vendor_rule": {
+    "random": {
+      "right_of_50": 13.526315789473685,
+      "top_tenth": 0.271739772123502,
+      "gain": -14.947368421052632,
+      "gain_low": -18.36842105263158,
+      "gain_high": -11.157894736842104
+    },
+    "highest value": {
+      "right_of_50": 9.473684210526315,
+      "top_tenth": 0.23313064525650865,
+      "gain": -19.0,
+      "gain_low": -23.63157894736842,
+      "gain_high": -14.157894736842104
+    },
+    "vendor late rate": {
+      "right_of_50": 28.473684210526315,
+      "top_tenth": 0.7622055611311176,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0
+    },
+    "closest deadline": {
+      "right_of_50": 27.157894736842106,
+      "top_tenth": 0.46720585630792844,
+      "gain": -1.3157894736842106,
+      "gain_low": -6.157894736842105,
+      "gain_high": 3.0
+    },
+    "logistic regression": {
+      "right_of_50": 31.57894736842105,
+      "top_tenth": 0.6813271149418502,
+      "gain": 3.1052631578947367,
+      "gain_low": -0.5263157894736842,
+      "gain_high": 6.421052631578948
+    },
+    "LightGBM": {
+      "right_of_50": 32.526315789473685,
+      "top_tenth": 0.690359525355688,
+      "gain": 4.052631578947368,
+      "gain_low": -0.5263157894736842,
+      "gain_high": 8.31578947368421
+    }
+  },
+  "against_best_rule": {
+    "random": {
+      "right_of_50": 13.526315789473685,
+      "top_tenth": 0.271739772123502,
+      "gain": -13.631578947368421,
+      "gain_low": -18.526315789473685,
+      "gain_high": -8.419736842105282
+    },
+    "highest value": {
+      "right_of_50": 9.473684210526315,
+      "top_tenth": 0.23313064525650865,
+      "gain": -17.68421052631579,
+      "gain_low": -24.157894736842106,
+      "gain_high": -11.103947368421071
+    },
+    "vendor late rate": {
+      "right_of_50": 28.473684210526315,
+      "top_tenth": 0.7622055611311176,
+      "gain": 1.3157894736842106,
+      "gain_low": -3.0,
+      "gain_high": 6.157894736842105
+    },
+    "closest deadline": {
+      "right_of_50": 27.157894736842106,
+      "top_tenth": 0.46720585630792844,
+      "gain": 0.0,
+      "gain_low": 0.0,
+      "gain_high": 0.0
+    },
+    "logistic regression": {
+      "right_of_50": 31.57894736842105,
+      "top_tenth": 0.6813271149418502,
+      "gain": 4.421052631578948,
+      "gain_low": -1.0526315789473684,
+      "gain_high": 9.31578947368421
+    },
+    "LightGBM": {
+      "right_of_50": 32.526315789473685,
+      "top_tenth": 0.690359525355688,
+      "gain": 5.368421052631579,
+      "gain_low": -0.7894736842105263,
+      "gain_high": 10.842105263157896
+    }
+  },
+  "by_week": [
+    {
+      "monday": "2018-09-03",
+      "open": 11262,
+      "stuck_share": 0.23272953294263896,
+      "random": 10,
+      "highest value": 14,
+      "vendor late rate": 29,
+      "closest deadline": 16,
+      "logistic regression": 36,
+      "LightGBM": 27
+    },
+    {
+      "monday": "2018-09-10",
+      "open": 11578,
+      "stuck_share": 0.23777854551736052,
+      "random": 10,
+      "highest value": 11,
+      "vendor late rate": 36,
+      "closest deadline": 37,
+      "logistic regression": 41,
+      "LightGBM": 47
+    },
+    {
+      "monday": "2018-09-17",
+      "open": 13139,
+      "stuck_share": 0.23380774792602177,
+      "random": 18,
+      "highest value": 10,
+      "vendor late rate": 34,
+      "closest deadline": 48,
+      "logistic regression": 39,
+      "LightGBM": 40
+    },
+    {
+      "monday": "2018-09-24",
+      "open": 13792,
+      "stuck_share": 0.19388051044083526,
+      "random": 11,
+      "highest value": 7,
+      "vendor late rate": 31,
+      "closest deadline": 10,
+      "logistic regression": 33,
+      "LightGBM": 25
+    },
+    {
+      "monday": "2018-10-01",
+      "open": 12107,
+      "stuck_share": 0.24225654579995043,
+      "random": 13,
+      "highest value": 5,
+      "vendor late rate": 30,
+      "closest deadline": 6,
+      "logistic regression": 27,
+      "LightGBM": 37
+    },
+    {
+      "monday": "2018-10-08",
+      "open": 11657,
+      "stuck_share": 0.27348374367332934,
+      "random": 16,
+      "highest value": 6,
+      "vendor late rate": 34,
+      "closest deadline": 38,
+      "logistic regression": 41,
+      "LightGBM": 42
+    },
+    {
+      "monday": "2018-10-15",
+      "open": 12556,
+      "stuck_share": 0.27070723160242116,
+      "random": 11,
+      "highest value": 4,
+      "vendor late rate": 31,
+      "closest deadline": 40,
+      "logistic regression": 44,
+      "LightGBM": 48
+    },
+    {
+      "monday": "2018-10-22",
+      "open": 12761,
+      "stuck_share": 0.25099913799858947,
+      "random": 14,
+      "highest value": 5,
+      "vendor late rate": 27,
+      "closest deadline": 17,
+      "logistic regression": 39,
+      "LightGBM": 34
+    },
+    {
+      "monday": "2018-10-29",
+      "open": 10448,
+      "stuck_share": 0.29632465543644715,
+      "random": 14,
+      "highest value": 4,
+      "vendor late rate": 26,
+      "closest deadline": 39,
+      "logistic regression": 32,
+      "LightGBM": 34
+    },
+    {
+      "monday": "2018-11-05",
+      "open": 10476,
+      "stuck_share": 0.2981099656357388,
+      "random": 13,
+      "highest value": 3,
+      "vendor late rate": 20,
+      "closest deadline": 9,
+      "logistic regression": 28,
+      "LightGBM": 35
+    },
+    {
+      "monday": "2018-11-12",
+      "open": 9079,
+      "stuck_share": 0.31732569666262805,
+      "random": 19,
+      "highest value": 3,
+      "vendor late rate": 33,
+      "closest deadline": 38,
+      "logistic regression": 34,
+      "LightGBM": 44
+    },
+    {
+      "monday": "2018-11-19",
+      "open": 9402,
+      "stuck_share": 0.2760051052967454,
+      "random": 15,
+      "highest value": 2,
+      "vendor late rate": 27,
+      "closest deadline": 48,
+      "logistic regression": 30,
+      "LightGBM": 19
+    },
+    {
+      "monday": "2018-11-26",
+      "open": 9096,
+      "stuck_share": 0.23636763412489006,
+      "random": 17,
+      "highest value": 3,
+      "vendor late rate": 23,
+      "closest deadline": 12,
+      "logistic regression": 22,
+      "LightGBM": 21
+    },
+    {
+      "monday": "2018-12-03",
+      "open": 6027,
+      "stuck_share": 0.33432885349261654,
+      "random": 17,
+      "highest value": 11,
+      "vendor late rate": 13,
+      "closest deadline": 12,
+      "logistic regression": 25,
+      "LightGBM": 36
+    },
+    {
+      "monday": "2018-12-10",
+      "open": 4702,
+      "stuck_share": 0.45065929391748194,
+      "random": 20,
+      "highest value": 25,
+      "vendor late rate": 37,
+      "closest deadline": 32,
+      "logistic regression": 40,
+      "LightGBM": 35
+    },
+    {
+      "monday": "2018-12-17",
+      "open": 4587,
+      "stuck_share": 0.4423370394593416,
+      "random": 19,
+      "highest value": 25,
+      "vendor late rate": 36,
+      "closest deadline": 45,
+      "logistic regression": 36,
+      "LightGBM": 44
+    },
+    {
+      "monday": "2018-12-24",
+      "open": 3747,
+      "stuck_share": 0.31331732052308514,
+      "random": 14,
+      "highest value": 22,
+      "vendor late rate": 35,
+      "closest deadline": 50,
+      "logistic regression": 30,
+      "LightGBM": 24
+    },
+    {
+      "monday": "2018-12-31",
+      "open": 2566,
+      "stuck_share": 0.10756040530007795,
+      "random": 5,
+      "highest value": 11,
+      "vendor late rate": 23,
+      "closest deadline": 12,
+      "logistic regression": 13,
+      "LightGBM": 13
+    },
+    {
+      "monday": "2019-01-07",
+      "open": 415,
+      "stuck_share": 0.06506024096385542,
+      "random": 1,
+      "highest value": 9,
+      "vendor late rate": 16,
+      "closest deadline": 7,
+      "logistic regression": 10,
+      "LightGBM": 13
+    }
+  ],
+  "december": {
+    "before": {
+      "stuck_share": 0.2557667641649644,
+      "right_of_50": 34.84615384615385
+    },
+    "december": {
+      "stuck_share": 0.34657956813645435,
+      "right_of_50": 27.5
+    }
+  },
+  "vendors": {
+    "never seen": {
+      "n": 726,
+      "promised": 0.3001536411188191,
+      "happened": 0.31955922865013775
+    },
+    "1 to 9 results": {
+      "n": 8726,
+      "promised": 0.19446769676281456,
+      "happened": 0.22920009168003666
+    },
+    "10 or more": {
+      "n": 159945,
+      "promised": 0.23348123094272213,
+      "happened": 0.2694426209009347
+    }
+  },
+  "calibration": [
+    {
+      "promised": 0.061599191481111495,
+      "happened": 0.14882196910594475,
+      "n": 64090
+    },
+    {
+      "promised": 0.13957228040993333,
+      "happened": 0.21394172887069587,
+      "n": 49836
+    },
+    {
+      "promised": 0.24344731883829068,
+      "happened": 0.28491687173639035,
+      "n": 16661
+    },
+    {
+      "promised": 0.34441001407421423,
+      "happened": 0.3438945420906568,
+      "n": 8648
+    },
+    {
+      "promised": 0.4488839777614624,
+      "happened": 0.37921503593145384,
+      "n": 5427
+    },
+    {
+      "promised": 0.5485287383736063,
+      "happened": 0.3908860759493671,
+      "n": 3950
+    },
+    {
+      "promised": 0.6512281105887415,
+      "happened": 0.5557156580211335,
+      "n": 4164
+    },
+    {
+      "promised": 0.7553449991324047,
+      "happened": 0.6336633663366337,
+      "n": 5151
+    },
+    {
+      "promised": 0.8480605043984976,
+      "happened": 0.715648327343102,
+      "n": 7234
+    },
+    {
+      "promised": 0.9397296325300675,
+      "happened": 0.7200188857412654,
+      "n": 4236
+    }
+  ]
+}

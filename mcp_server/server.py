@@ -9,10 +9,11 @@ from __future__ import annotations
 import argparse
 import functools
 import hmac
+import json
 import os
 from dataclasses import asdict
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import duckdb
 from mcp.server import MCPServer
@@ -31,6 +32,11 @@ from pipeline.build import DATABASE, LIMITS
 
 STORE = DATABASE.with_name("agent.sqlite")
 MAX_TRACE = 60
+WARNING_NOTES = {
+    "rule": "Closest deadline first. In the final test 27 of 50 warnings were right on average",
+    "model": "Experimental LightGBM list. In the final test about 32 of 50 warnings were "
+    "right on average, which is not clearly better than the simple rule. Its score is not a probability",
+}
 
 INSTRUCTIONS = """Tools for the purchase-to-pay process in the BPI Challenge 2019 log.
 Call describe_data first. It lists the fields, the known gaps and what cannot be answered.
@@ -121,6 +127,7 @@ def make_server(
             "token_verifier": StaticToken(token),
             "auth": AuthSettings(issuer_url=url, resource_server_url=None),
         }
+    warnings_file = database.with_name("warnings.json")
     server = MCPServer("p2p-process-mining", instructions=INSTRUCTIONS, **auth)
 
     areas = [
@@ -295,6 +302,49 @@ def make_server(
                 "values": {"steps": steps, "n_steps": len(steps), "cut_off": len(rows) > MAX_TRACE},
                 "filters": {"id": id},
                 "assumptions": ["User IDs are hidden"],
+            },
+        )
+
+    @server.tool(annotations=READ)
+    @explain
+    def early_warning(
+        monday: Annotated[
+            str | None,
+            Field(pattern=r"^20\d\d-\d\d-\d\d$", description="A Monday, such as 2018-10-29"),
+        ] = None,
+        method: Literal["rule", "model"] = "rule",
+        top: Annotated[int, Field(ge=1, le=50)] = 10,
+    ) -> ToolResult:  # fmt: skip
+        """Open invoices likely to miss their vendor's usual clearing date by over 14 days.
+
+        The list is as it looked on that Monday morning, from September 2018 on. It names invoices
+        to check, never people to blame."""
+        if not warnings_file.exists():
+            raise ValueError("there are no warning lists yet: run python -m early_warning.run")
+        lists = {row["monday"]: row for row in json.loads(warnings_file.read_text("utf-8"))}
+        chosen = lists.get(monday or max(lists))
+        if chosen is None:
+            raise ValueError(
+                f"no list for {monday}, use a Monday from {min(lists)} to {max(lists)}"
+            )
+        return keep(
+            "warn",
+            "early_warning",
+            {"monday": monday, "method": method, "top": top},
+            {
+                "metric": "early_warning",
+                "values": {
+                    "monday": chosen["monday"],
+                    "n_open": chosen["n_open"],
+                    "warnings": chosen[method][:top],
+                },
+                "filters": {"monday": chosen["monday"], "method": method},
+                "assumptions": [
+                    "Stuck means not cleared 14 days after the vendor's usual clearing date",
+                    "The usual date is learned from past clearings. The log has no due dates",
+                    "At most 5 invoices per vendor, each at least 7 days before its deadline",
+                    WARNING_NOTES[method],
+                ],
             },
         )
 

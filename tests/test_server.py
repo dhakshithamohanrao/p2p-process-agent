@@ -41,7 +41,7 @@ def test_the_tools_and_their_inputs(served):
     tools = asyncio.run(go())
     assert set(tools) == {
         "describe_data", "waiting_time", "compare_groups", "key_figures", "top_variants",
-        "check_rules", "trace_item", "run_sql", "save_proposal",
+        "check_rules", "trace_item", "early_warning", "run_sql", "save_proposal",
     }  # fmt: skip
     writers = [name for name, tool in tools.items() if not tool.annotations.read_only_hint]
     assert writers == ["save_proposal"]
@@ -57,6 +57,26 @@ def test_every_result_is_stored_under_its_own_id(served):
     assert kept["content"]["values"] == first["values"]
     assert kept["arguments"]["start"] == "invoice"
     assert store.result("wait-unknown") is None
+
+
+def test_the_warning_list(served):
+    server, store = served
+    result, text = call(server, "early_warning")
+    assert result is None and "early_warning.run" in text
+
+    entry = {"order_id": "1", "vendor": "v", "deadline": "2018-11-14", "days_left": 9.0}
+    lists = [
+        {"monday": day, "n_open": 9, "rule": [entry] * 3, "model": [entry | {"score": 0.9}]}
+        for day in ("2018-10-29", "2018-11-05")
+    ]
+    (store.path.parent / "warnings.json").write_text(json.dumps(lists), encoding="utf-8")
+    latest, _ = call(server, "early_warning", top=2)
+    assert latest["values"]["monday"] == "2018-11-05"
+    assert len(latest["values"]["warnings"]) == 2
+    model, _ = call(server, "early_warning", monday="2018-10-29", method="model")
+    assert "not a probability" in " ".join(model["assumptions"])
+    result, text = call(server, "early_warning", monday="2018-10-30")
+    assert result is None and "2018-10-29 to 2018-11-05" in text
 
 
 @pytest.mark.parametrize(

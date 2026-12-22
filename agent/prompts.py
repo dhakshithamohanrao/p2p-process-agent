@@ -10,7 +10,8 @@ SCOPE = """Decide whether the data can answer the question. You will not answer 
 The data holds steps on purchase order items in 2018: order created, vendor's invoice date, goods
 receipt, invoice booked, payment block removed, price and quantity changes, cancellations, clearing.
 It can answer waiting times, common paths, rework, rule violations, automation, weekdays, the
-history of one item, and whether a payment block, a change, a cancellation or several receipts go
+history of one item, which open invoices are likely to get stuck,
+and whether a payment block, a change, a cancellation or several receipts go
 with longer waits.
 
 Mark it as not answerable if it needs something from this list:
@@ -23,6 +24,8 @@ PLAN = """Call the tools that answer the question. Use as few as possible, at mo
 - For a cause, use compare_groups. It gives the simple gap and the like-for-like gap.
 - For lateness, use key_figures with assumed_lateness and a term_days. If the user names no term,
   use 30, 60 and 90 in three calls.
+- For open invoices that may get stuck, use early_warning with its default method. Say how often
+  its warnings were right in the test, and never call a warning certain.
 - For whether items finish, use completion by month, because young orders had less time.
 - Use run_sql only if no other tool can answer.
 - Set a filter only if the question asks for it."""

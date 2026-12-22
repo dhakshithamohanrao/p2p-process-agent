@@ -4,7 +4,7 @@ An AI agent that explains why a purchasing process is slow, proves its answer wi
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
 > **Status: in progress.** The database, the analysis, the tool server and the agent workflow are built
-> and tested (phases 1 to 3). The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
+> and tested, and so is the early warning list. The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
 > baseline are ready too. No language model has answered them yet, so no score is shown here.
 
 ## First finding: payment blocks matter less than they seem
@@ -17,6 +17,13 @@ the simple gap comes from *which vendors* get blocked.
 
 This is the mistake the agent has to avoid. Read the whole [bottleneck report](docs/bottleneck_report.md)
 and the [data report](docs/data_report.md).
+
+## Second finding: machine learning did not clearly beat a simple rule
+
+Every Monday, a list names 50 open invoices that may get stuck. On 19 closed weeks, "closest deadline
+first" was right for **27.2 of 50**, and LightGBM for **32.5**. The gain of 5.4 has a 95% interval from
+-0.8 to 10.8, so the product uses the simple rule, as [decided beforehand](docs/decisions/003-what-stuck-means.md).
+The [model card](docs/model_card.md) shows where the model fails.
 
 ## The idea
 
@@ -33,10 +40,12 @@ git clone https://github.com/dhakshithamohanrao/p2p-process-agent
 cd p2p-process-agent
 uv run python -m pipeline.build
 uv run python -m reports.make --models
+uv run python -m early_warning.run
 ```
 
 The first command downloads the log (729 MB, checked by MD5), converts it and compares the result with
-the published totals. The second rebuilds both reports and every chart. The university's server can be slow; a stopped download continues where it ended.
+the published totals. The second rebuilds both
+reports and every chart. The third trains the early warning models. The university's server can be slow; a stopped download continues where it ended.
 
 ## Ask a question
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import duckdb
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,9 +15,11 @@ from early_warning.table import (
     NEVER,
     add_deadlines,
     build,
+    load,
     snapshot,
     split_steps,
 )  # fmt: skip
+from pipeline.build import LIMITS
 
 END = 382.0
 
@@ -106,6 +109,15 @@ def test_the_model_learns_a_real_pattern_and_shuffled_labels_give_chance(rows):
     assert np.mean(tops) < np.quantile(noise, 0.5) + 4 * np.std(noise)
 
 
+def test_training_and_loading_twice_give_the_same_result(rows, mini_db_path):
+    test = rows[rows["monday"] == 280.0]
+    first, second = (m.walk_forward(rows, test, m.boosted) for _ in range(2))
+    assert np.array_equal(first, second)
+    with duckdb.connect(str(mini_db_path), read_only=True, config=LIMITS) as db:
+        for one, two in zip(load(db), load(db), strict=True):
+            pd.testing.assert_frame_equal(one, two)
+
+
 def test_user_ids_are_never_a_feature():
     assert not any("user" in name for name in FEATURES)
 
@@ -141,3 +153,22 @@ def test_reasons_match_the_shap_values(rows):
                 effect[FEATURES.index(reason["fact"])], abs=1e-4
             )
             assert reason["effect"] >= 0
+
+
+def test_the_lists_do_not_reveal_results(rows, world):
+    from early_warning.run import warning_lists
+
+    few = rows[(rows["monday"] < m.TEST_FROM) | (rows["monday"] == 280.0)]
+    (week,) = warning_lists(few, add_deadlines(world[0], END))
+    assert week["monday"] == "2018-10-08"
+    for method in ("rule", "model"):
+        assert 0 < len(week[method]) <= m.LIST_SIZE
+        assert not {"stuck", "cleared", "judged"} & set(week[method][0])
+    left = [entry["days_left"] for entry in week["rule"]]
+    assert left == sorted(left)
+
+
+def test_the_model_card_matches_the_results():
+    from early_warning.report import CARD, render
+
+    assert CARD.read_text(encoding="utf-8") == render()

@@ -20,6 +20,7 @@ RESULTS = Path(__file__).resolve().parents[1] / "docs" / "results" / "early_warn
 LISTS = WORK / "warnings.json"
 START = pd.Timestamp("2018-01-01")
 REASONS = 3
+PRODUCT = "closest deadline"
 
 
 def date(day: float) -> str:
@@ -51,36 +52,59 @@ def top_reasons(row: pd.Series, shap_values: np.ndarray) -> list[dict]:
     ]
 
 
-def warning_lists(rows: pd.DataFrame, invoices: pd.DataFrame) -> list[dict]:
-    """The list of every closed Monday as it would have looked that morning, results unknown."""
+def warning_lists(rows: pd.DataFrame, invoices: pd.DataFrame, fit=m.boosted) -> list[dict]:
+    """Both lists of every closed Monday as they would have looked that morning.
+
+    The simple rule is the product, because the model did not clearly beat it (decision 003).
+    The model's list stays available as an experiment. Results are left out on purpose."""
     lists = []
     for monday, week in rows[rows["monday"] >= m.TEST_FROM].groupby("monday"):
-        model = m.boosted(m.known_by(rows, monday))
+        model = fit(m.known_by(rows, monday))
         week = week.reset_index(drop=True)
-        chosen = m.pick_list(week, model.predict_proba(week[FEATURES])[:, 1])
-        effects = explain(model, chosen)
-        entries = []
-        for (_, row), effect in zip(chosen.iterrows(), effects, strict=True):
-            invoice = invoices.loc[row["row"]]
-            entries.append(
-                {
+        scores = {
+            "rule": m.RULES[PRODUCT](week),
+            "model": model.predict_proba(week[FEATURES])[:, 1],
+        }
+        found = {"monday": date(monday), "n_open": len(week)}
+        for method, score in scores.items():
+            chosen = m.pick_list(week, score)
+            effects = explain(model, chosen) if method == "model" else [None] * len(chosen)
+            found[method] = []
+            for (_, row), effect in zip(chosen.iterrows(), effects, strict=True):
+                invoice = invoices.loc[row["row"]]
+                entry = {
                     "order_id": invoice["order_id"],
                     "vendor": invoice["vendor"],
                     "n_items": int(invoice["n_items"]),
                     "booked": date(invoice["booked"]),
                     "deadline": date(invoice["deadline"]),
-                    "risk": round(float(row["score"]), 4),
-                    "reasons": top_reasons(row, effect),
+                    "days_left": round(float(row["days_to_deadline"]), 1),
+                    "vendor_late_rate": round(float(row["vendor_late_rate"]), 3),
                 }
-            )
-        lists.append({"monday": date(monday), "n_open": len(week), "warnings": entries})
+                if method == "model":
+                    entry["score"] = round(float(row["score"]), 4)
+                    entry["reasons"] = top_reasons(row, effect)
+                found[method].append(entry)
+        lists.append(found)
     return lists
 
 
-def measure(rows: pd.DataFrame) -> dict:
+def fit_once(fit):
+    """Each Monday knows more rows than the one before, so their number identifies the model."""
+    done = {}
+
+    def wrapper(train):
+        if len(train) not in done:
+            done[len(train)] = fit(train)
+        return done[len(train)]
+
+    return wrapper
+
+
+def measure(rows: pd.DataFrame, models: dict = m.MODELS) -> dict:
     test = m.closed(rows)
     scores = {name: rule(test) for name, rule in m.RULES.items()}
-    for name, fit in m.MODELS.items():
+    for name, fit in models.items():
         scores[name] = m.walk_forward(rows, test, fit)
     chosen = scores["LightGBM"]
     stuck = test["stuck"].to_numpy()
@@ -95,7 +119,7 @@ def measure(rows: pd.DataFrame) -> dict:
         "invoices": int(test["row"].nunique()),
         "stuck_share": float(stuck.mean()),
         "against_vendor_rule": m.evaluate(test, scores),
-        "against_best_rule": m.evaluate(test, scores, "closest deadline"),
+        "against_best_rule": m.evaluate(test, scores, PRODUCT),
         "by_week": [
             {"monday": date(monday), "open": int((test["monday"] == monday).sum()),
              "stuck_share": float(stuck[test["monday"] == monday].mean())}
@@ -127,9 +151,10 @@ def main() -> None:
         ).fetchone()[0]
     end = float((pd.Timestamp(last) - START).days)
     table, rows = build(invoices, steps, end)
-    result = measure(rows)
+    boosted = fit_once(m.boosted)
+    result = measure(rows, m.MODELS | {"LightGBM": boosted})
     RESULTS.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
-    LISTS.write_text(json.dumps(warning_lists(rows, table)), encoding="utf-8")
+    LISTS.write_text(json.dumps(warning_lists(rows, table, boosted)), encoding="utf-8")
     for name, row in result["against_best_rule"].items():
         print(
             f"{name:22} {row['right_of_50']:.1f} of 50, "

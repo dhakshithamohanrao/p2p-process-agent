@@ -34,10 +34,12 @@ NUMBERS = [
 GROUPS = ["category", "spend_area"]
 FEATURES = NUMBERS + GROUPS
 
+# Every choice between equal values is spelled out, so that two runs give the same table.
 INVOICES = """
 WITH booked AS (
-    SELECT i.order_id, i.vendor, m.invoice AS booked, any_value(i.category_code) AS category,
-           mode(i.spend_area) AS spend_area, min(m.vendor_invoice) AS vendor_date,
+    SELECT i.order_id, i.vendor, m.invoice AS booked, min(i.category_code) AS category,
+           mode(i.spend_area ORDER BY i.spend_area) AS spend_area,
+           min(m.vendor_invoice) AS vendor_date,
            count(*) AS n_items,
            -- the invoice is done when its last item is cleared
            CASE WHEN count(m.clearing) = count(*) THEN max(m.clearing) END AS cleared
@@ -46,18 +48,18 @@ WITH booked AS (
     GROUP BY i.order_id, i.vendor, m.invoice
 ),
 worth AS (
-    SELECT order_id, time_local AS booked, sum(net_worth) AS value
+    SELECT order_id, time_local AS booked, round(sum(net_worth), 2) AS value
     FROM events WHERE activity = 'Record Invoice Receipt' GROUP BY 1, 2
 )
 SELECT b.*, w.value FROM booked b LEFT JOIN worth w USING (order_id, booked)
 WHERE b.vendor_date IS NOT NULL AND (b.cleared IS NULL OR b.cleared >= b.booked)
-ORDER BY b.booked, b.order_id"""
+ORDER BY b.booked, b.order_id, b.vendor"""
 
 ORDER_EVENTS = """
 SELECT order_id, time_local AS happened, activity FROM events
 WHERE activity IN ('Record Goods Receipt', 'Change Price', 'Change Quantity',
                    'Remove Payment Block')
-GROUP BY ALL ORDER BY happened, order_id"""
+GROUP BY ALL ORDER BY happened, order_id, activity"""
 
 
 def _days(times: pd.Series) -> np.ndarray:

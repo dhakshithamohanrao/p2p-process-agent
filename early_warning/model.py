@@ -82,7 +82,7 @@ def logistic(train: pd.DataFrame, seed: int = 2019):
             (StandardScaler(), NUMBERS),
             (OneHotEncoder(handle_unknown="ignore", min_frequency=50), GROUPS),
         ),
-        LogisticRegression(max_iter=200, C=0.1, random_state=seed),
+        LogisticRegression(max_iter=200, alpha=10.0, random_state=seed),
     )
     return model.fit(train[FEATURES], train["stuck"])
 
@@ -93,7 +93,7 @@ def boosted(train: pd.DataFrame, seed: int = 2019):
     model = LGBMClassifier(
         n_estimators=200, learning_rate=0.04, num_leaves=15, min_child_samples=200,
         subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=5.0,
-        random_state=seed, n_jobs=2, deterministic=True, force_row_wise=True, verbose=-1,
+        random_state=seed, n_jobs=6, deterministic=True, force_row_wise=True, verbose=-1,
     )  # fmt: skip
     return model.fit(train[FEATURES], train["stuck"])
 
