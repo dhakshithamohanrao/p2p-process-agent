@@ -24,14 +24,17 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
         "Kind of order", list(maps), format_func=NAMES.get, default=next(iter(maps)),
         required=True, key="category", bind="query-params",
     )  # fmt: skip
-    least = st.slider("Hide steps below this share of items, %", 1, 50, 10, key="least", width=320)
+    areas = maps[category]["areas"]
+    area = st.selectbox("Spend area", ["All", *areas], key="area", width=220)
+    least = st.slider("Hide steps below this share of items, %", 1, 50, 10, key="least", width=300)
 
-chosen = maps[category]
-steps = pd.DataFrame(chosen["steps"])
+chosen = maps[category]["all"] if area == "All" else areas[area]
+steps = pd.DataFrame(chosen["steps"], columns=["source", "target", "n", "median_days"])
+steps["share"] = steps["n"] / chosen["n_items"]
 steps = steps[steps["share"] >= least / 100]
 st.caption(
     f"{chosen['n_items']:,} order items. The percentage says how often the step happens per item, "
-    f"and d is the median number of days. {chosen['n_left_out']:,} very long items are left out."
+    f"and d is the median number of days. {maps[category]['n_left_out']:,} very long items of this kind are left out."
 )
 if steps.empty:
     st.info("No step is this common. Move the slider to the left.")

@@ -28,6 +28,7 @@ from mcp_server.store import Store
 from metrics import library as lib
 from metrics.library import Category, End, Factor, Filters, Start
 from mining.rules import check_rules as run_rules
+from mining.what_if import RESULTS as WHAT_IF
 from pipeline.build import DATABASE, LIMITS
 
 STORE = DATABASE.with_name("agent.sqlite")
@@ -344,6 +345,43 @@ def make_server(
                     "The usual date is learned from past clearings. The log has no due dates",
                     "At most 5 invoices per vendor, each at least 7 days before its deadline",
                     WARNING_NOTES[method],
+                ],
+            },
+        )
+
+    @server.tool(annotations=READ)
+    @explain
+    def what_if(change: Literal["two_runs", "block_limit", "both"]) -> ToolResult:
+        """Days that a changed rule might save, from a simulation of May and June 2018.
+
+        two_runs: a second payment run a week. block_limit: release payment blocks within two days.
+        Always report the range from_days to to_days, never one number alone."""
+        study = json.loads(WHAT_IF.read_text(encoding="utf-8"))
+        return keep(
+            "whatif",
+            "what_if",
+            {"change": change},
+            {
+                "metric": "what_if",
+                "values": {
+                    "change": change,
+                    **study["ranges"][change],
+                    "median_days_now": study["real"]["median_days"],
+                    "n_items": study["checked_on"]["n_items"],
+                    "share_blocked": study["share_blocked"],
+                    "scenarios": [
+                        {"term_days": row["term_days"], **row["changes"][change]}
+                        for row in study["scenarios"]
+                    ],
+                },
+                "filters": {"booked_from": "2018-05-01", "booked_before": "2018-07-01"},
+                "assumptions": [
+                    "A simulation, not a measurement. Without a change it is within 10% of the "
+                    "real median and 90th percentile",
+                    "The payment term is unknown, so 30, 60 and 90 days are assumed",
+                    "It assumes that a payment block really holds an item back. The like-for-like "
+                    "comparison calls that effect uncertain, so the block result is an upper guess",
+                    "Days saved are not money saved",
                 ],
             },
         )

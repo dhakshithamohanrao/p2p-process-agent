@@ -103,6 +103,8 @@ with st.bottom:
     )  # fmt: skip
     if ready:
         st.caption(f"{status['questions_left']} questions left today")
+if ready and (sent := st.session_state.pop("ask_next", None)):
+    typed = sent  # from the Early warning page
 if typed:
     question, source = typed, ("/ask", {"json": {"question": typed}})
 

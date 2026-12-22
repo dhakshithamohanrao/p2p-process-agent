@@ -289,7 +289,7 @@ def main() -> None:
         frame, _ = load_log(db, "3way_before")
         images = DOCS / "images"
         (results / "process_map.json").write_text(
-            json.dumps(all_steps(db), indent=1) + "\n", encoding="utf-8"
+            json.dumps(all_steps(db)) + "\n", encoding="utf-8", newline="\n"
         )
         charts.process_map(
             step_graph(frame), frame["case:concept:name"].nunique(), images / "process_map.png"

@@ -11,6 +11,7 @@ The data holds steps on purchase order items in 2018: order created, vendor's in
 receipt, invoice booked, payment block removed, price and quantity changes, cancellations, clearing.
 It can answer waiting times, common paths, rework, rule violations, automation, weekdays, the
 history of one item, which open invoices are likely to get stuck,
+what a second weekly payment run or a two-day limit for releasing blocks might change,
 and whether a payment block, a change, a cancellation or several receipts go
 with longer waits.
 
@@ -26,6 +27,7 @@ PLAN = """Call the tools that answer the question. Use as few as possible, at mo
   use 30, 60 and 90 in three calls.
 - For open invoices that may get stuck, use early_warning with its default method. Say how often
   its warnings were right in the test, and never call a warning certain.
+- For the effect of a second payment run or a faster block release, use what_if.
 - For whether items finish, use completion by month, because young orders had less time.
 - Use run_sql only if no other tool can answer.
 - Set a filter only if the question asks for it."""
@@ -41,6 +43,8 @@ Shares are shown as percent for you, so do not add a percent sign. Do not write 
 - For a cause, give the simple gap, the like-for-like gap, its interval (low to high) and the
   verdict in your own words. "uncertain" and "no clear effect" must stay uncertain.
 - For lateness, name the assumed payment term, as a reference to term_days.
+- For a simulated change, give the range from from_days to to_days and say it is a simulation. If
+  the range is small next to median_days_now, say plainly that the change is not worth much.
 - Say "cleared", not "paid".
 - If the results cannot answer the question, set can_answer to false and say what is missing."""
 

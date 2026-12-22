@@ -20,7 +20,7 @@ NAMES = re.compile(
     re.IGNORECASE,
 )
 # A row of a list can be named by one of these fields instead of its position.
-LABELS = ("month", "weekday", "rule", "activity", "category")
+LABELS = ("term_days", "month", "weekday", "rule", "activity", "category")
 
 
 class UnknownReference(ValueError):

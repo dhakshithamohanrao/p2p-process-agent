@@ -41,7 +41,7 @@ def test_the_tools_and_their_inputs(served):
     tools = asyncio.run(go())
     assert set(tools) == {
         "describe_data", "waiting_time", "compare_groups", "key_figures", "top_variants",
-        "check_rules", "trace_item", "early_warning", "run_sql", "save_proposal",
+        "check_rules", "trace_item", "early_warning", "what_if", "run_sql", "save_proposal",
     }  # fmt: skip
     writers = [name for name, tool in tools.items() if not tool.annotations.read_only_hint]
     assert writers == ["save_proposal"]
@@ -104,6 +104,7 @@ def test_the_other_tools_answer(served):
         ("key_figures", {"figure": "automation_share"}),
         ("top_variants", {"top": 2}),
         ("check_rules", {}),
+        ("what_if", {"change": "both"}),
     ]:
         result, text = call(server, tool, **arguments)
         assert result is not None, text

@@ -94,24 +94,41 @@ def step_graph(frame: pd.DataFrame) -> pd.DataFrame:
     return graph.reset_index().sort_values("n", ascending=False, ignore_index=True)
 
 
-def all_steps(db: duckdb.DuckDBPyConnection, min_share: float = 0.01) -> dict[str, dict]:
-    """The steps of every category for the interactive map. Very rare steps are left out."""
+def _map(frame: pd.DataFrame, min_share: float) -> dict:
+    n_items = int(frame["case:concept:name"].nunique())
+    graph = step_graph(frame)
+    rows = graph[graph["n"] >= min_share * n_items].itertuples()
+    return {
+        "n_items": n_items,
+        "steps": [[row.source, row.target, int(row.n), round(row.median_days, 2)] for row in rows],
+    }
+
+
+def all_steps(
+    db: duckdb.DuckDBPyConnection, min_share: float = 0.01, min_items: int = 100
+) -> dict[str, dict]:
+    """The steps for the interactive map, per category and spend area. Very rare ones are left out.
+
+    A step is [from, to, how often, median days]."""
+    areas = db.execute(
+        "SELECT item_id, spend_area FROM items WHERE spend_area <> '' ORDER BY item_id"
+    ).df()
+    areas = areas.set_index("item_id")["spend_area"]
     found = {}
     for (category,) in db.execute(
         "SELECT category_code FROM items GROUP BY 1 ORDER BY count(*) DESC"
     ).fetchall():
         frame, left_out = load_log(db, category)
-        n_items = int(frame["case:concept:name"].nunique())
-        graph = step_graph(frame)
+        area = frame["case:concept:name"].map(areas)
+        parts = {name: frame[area == name] for name in sorted(area.dropna().unique())}
+        parts = {
+            name: part
+            for name, part in parts.items()
+            if part["case:concept:name"].nunique() >= min_items
+        }
         found[category] = {
-            "n_items": n_items,
             "n_left_out": left_out,
-            "steps": [
-                {
-                    "source": row.source, "target": row.target, "n": int(row.n),
-                    "share": round(row.n / n_items, 4), "median_days": round(row.median_days, 2),
-                }
-                for row in graph[graph["n"] >= min_share * n_items].itertuples()
-            ],
-        }  # fmt: skip
+            "all": _map(frame, min_share),
+            "areas": {name: _map(part, min_share) for name, part in parts.items()},
+        }
     return found

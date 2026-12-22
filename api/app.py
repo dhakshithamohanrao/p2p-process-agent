@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
@@ -18,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from agent.cli import load_env
 from agent.graph import MAX_QUESTION
 from api.service import Refused, Service
+from pipeline.build import DATABASE
 
 PORT = 8001
 Name = Annotated[str, Field(max_length=100)]
@@ -35,8 +37,21 @@ class Decision(BaseModel):
     comment: Annotated[str, Field(max_length=1_000)] = ""
 
 
-def make_app(service: Service | None = None) -> FastAPI:
-    service = service or Service()
+def without_data() -> FastAPI:
+    """Every request explains what is missing, so the pages can show it."""
+    app = FastAPI()
+
+    @app.api_route("/{path:path}", methods=["GET", "POST"])
+    def missing(path: str):
+        raise HTTPException(503, "The database is empty. Build it with `python -m pipeline.build`.")
+
+    return app
+
+
+def make_app(service: Service | None = None, database: Path = DATABASE) -> FastAPI:
+    if service is None and not database.exists():
+        return without_data()
+    service = service or Service(database)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):

@@ -1,0 +1,128 @@
+{
+  "fitted_on": {
+    "from": "2018-01-01",
+    "before": "2018-05-01",
+    "n_items": 53311
+  },
+  "checked_on": {
+    "from": "2018-05-01",
+    "before": "2018-07-01",
+    "n_items": 34094
+  },
+  "share_blocked": 0.2700768463659295,
+  "real": {
+    "median_days": 45.04374999999999,
+    "p90_days": 98.99819444444444,
+    "mean_days": 50.619182158965735
+  },
+  "accepted": true,
+  "scenarios": [
+    {
+      "term_days": 30,
+      "share_cleared_before_term": 0.12657800453940088,
+      "unchanged": {
+        "median_days": 48.896319444444444,
+        "p90_days": 100.16844444444446,
+        "mean_days": 53.897078359339865
+      },
+      "largest_error": 0.08552950063981024,
+      "changes": {
+        "two_runs": {
+          "days_saved": 1.729160556109579,
+          "low": 1.7136459903401722,
+          "high": 1.7413206878994014,
+          "days_saved_blocked_items": 1.7230886185925278
+        },
+        "block_limit": {
+          "days_saved": 2.343831759253828,
+          "low": 1.7693740541417229,
+          "high": 2.8861215644250593,
+          "days_saved_blocked_items": 8.67838835794961
+        },
+        "both": {
+          "days_saved": 4.0814512817504545,
+          "low": 3.501049135505044,
+          "high": 4.626592012745613,
+          "days_saved_blocked_items": 10.432797567332754
+        }
+      },
+      "accepted": true
+    },
+    {
+      "term_days": 60,
+      "share_cleared_before_term": 0.47866294010616944,
+      "unchanged": {
+        "median_days": 48.06354166666667,
+        "p90_days": 99.87183333333341,
+        "mean_days": 52.21470927191491
+      },
+      "largest_error": 0.06704130243744544,
+      "changes": {
+        "two_runs": {
+          "days_saved": 1.653584208365108,
+          "low": 1.6231070576971671,
+          "high": 1.6774985125603228,
+          "days_saved_blocked_items": 1.6114139878366636
+        },
+        "block_limit": {
+          "days_saved": 1.6295418548718252,
+          "low": 1.2045179696569484,
+          "high": 2.0781510824028278,
+          "days_saved_blocked_items": 6.033622936576889
+        },
+        "both": {
+          "days_saved": 3.3116442775854993,
+          "low": 2.87308347347483,
+          "high": 3.7704240297749188,
+          "days_saved_blocked_items": 7.750629887054735
+        }
+      },
+      "accepted": true
+    },
+    {
+      "term_days": 90,
+      "share_cleared_before_term": 0.7897807206767834,
+      "unchanged": {
+        "median_days": 47.93729166666667,
+        "p90_days": 99.89995833333334,
+        "mean_days": 51.83714039371542
+      },
+      "largest_error": 0.06423847185606624,
+      "changes": {
+        "two_runs": {
+          "days_saved": 1.6674018888954067,
+          "low": 1.6425219590242333,
+          "high": 1.6898644294466942,
+          "days_saved_blocked_items": 1.6253258036490008
+        },
+        "block_limit": {
+          "days_saved": 1.3919927259928433,
+          "low": 1.010188826619098,
+          "high": 1.8219598903766547,
+          "days_saved_blocked_items": 5.154061685490878
+        },
+        "both": {
+          "days_saved": 3.097726872763536,
+          "low": 2.716319548325246,
+          "high": 3.5317798596383105,
+          "days_saved_blocked_items": 6.921318418766291
+        }
+      },
+      "accepted": true
+    }
+  ],
+  "ranges": {
+    "two_runs": {
+      "from_days": 1.6231070576971671,
+      "to_days": 1.7413206878994014
+    },
+    "block_limit": {
+      "from_days": 1.010188826619098,
+      "to_days": 2.8861215644250593
+    },
+    "both": {
+      "from_days": 2.716319548325246,
+      "to_days": 4.626592012745613
+    }
+  }
+}

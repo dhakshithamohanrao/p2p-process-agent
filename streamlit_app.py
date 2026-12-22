@@ -17,6 +17,10 @@ page = st.navigation(
             help="Open invoices to check on a Monday, because they may get stuck.",
         ),
         st.Page(
+            "app_pages/what_if.py", title="What if", icon=":material/science:",
+            help="How many days a second payment run or a faster block release might save.",
+        ),
+        st.Page(
             "app_pages/proposals.py", title="Proposals", icon=":material/task_alt:",
             help="Approve, edit or reject the changes the agent suggests.",
         ),

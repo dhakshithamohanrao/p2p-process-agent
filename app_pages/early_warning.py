@@ -39,6 +39,7 @@ def load(monday: str, method: str) -> dict:
 
 try:
     result = load(monday, method)
+    status = call("GET", "/status")
 except ServiceError as error:
     st.error(str(error))
     st.stop()
@@ -75,5 +76,14 @@ st.dataframe(
         ),
     },
 )  # fmt: skip
+ready = bool(status["model"]) and status["questions_left"] > 0
+if st.button(
+    "Ask the agent about this list", icon=":material/chat:", disabled=not ready, key="ask_agent",
+    help=None if ready else "This needs a language model, and none is set up or left for today.",
+):  # fmt: skip
+    st.session_state.ask_next = (
+        f"Which invoices should I check on {monday}, and how sure is this warning list?"
+    )
+    st.switch_page("app_pages/ask.py")
 with st.expander("What this list assumes", icon=":material/info:"):
     st.markdown("\n".join(f"- {note}" for note in result["assumptions"]))

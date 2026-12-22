@@ -196,6 +196,9 @@ def test_process_map_page(pages):
     pages.switch_page("app_pages/process_map.py").run()
     assert not pages.exception
     many = len(pages.dataframe[0].value)
+    pages.selectbox(key="area").select("Packaging").run()
+    assert not pages.exception and len(pages.dataframe[0].value) > 0
+    pages.selectbox(key="area").select("All").run()
     pages.slider(key="least").set_value(40).run()
     assert 0 < len(pages.dataframe[0].value) < many
     pages.segmented_control(key="category").set_value("2way").run()
@@ -230,6 +233,29 @@ def test_a_person_approves_on_the_page(folder, http, pages):
     (saved,) = Store(folder / "agent.sqlite").proposals()
     assert saved["person"] == "Dana" and saved["body"].endswith("for a month.")
     assert pages.expander[0].label == "Clear twice a week"
+
+
+def test_what_if_page_shows_a_range(pages):
+    pages.switch_page("app_pages/what_if.py").run()
+    assert not pages.exception
+    assert len(pages.metric) == 3 and all(" to " in m.value for m in pages.metric)
+
+
+def test_the_warning_page_sends_a_question(pages, folder, monkeypatch):
+    pages.switch_page("app_pages/early_warning.py").run()
+    assert pages.button(key="ask_agent").disabled
+    monkeypatch.setenv("P2P_MODEL", "broken")
+    pages.run()
+    pages.button(key="ask_agent").click().run()
+    assert not pages.exception
+    assert any("2018-10-29" in item.value for item in pages.markdown)
+
+
+def test_an_empty_database_is_explained(tmp_path):
+    with TestClient(make_app(database=tmp_path / "nothing.duckdb")) as http:
+        response = http.get("/status")
+    with pytest.raises(client.ServiceError, match="pipeline.build"):
+        client._check(response)
 
 
 def test_quality_page_claims_no_score(pages):

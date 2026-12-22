@@ -80,6 +80,8 @@ def find_problems(draft: str, question: str, kind: str, results: dict[str, dict]
             problems.append(
                 f"An answer about a cause must also show: {', '.join(sorted(missing))}."
             )
+    if any(item.tool == "what_if" for item in evidence) and not {"from_days", "to_days"} <= fields:
+        problems.append("A simulated change needs its range: from_days and to_days.")
     if kind == "lateness" and "term_days" not in fields:
         problems.append("Name the assumed payment term with a reference to term_days.")
     if re.search(r"(€|\beuros?\b|\bEUR\b)", draft, re.IGNORECASE):
