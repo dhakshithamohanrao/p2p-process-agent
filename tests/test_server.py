@@ -202,3 +202,23 @@ def test_calls_over_http_without_a_token_are_refused(mini_db_path, tmp_path):
         assert client.post("/mcp", json=message, headers=wrong).status_code == 401
         right = accept | {"authorization": f"Bearer {token}"}
         assert client.post("/mcp", json=message, headers=right).status_code != 401
+
+
+def test_a_separate_client_over_stdio(mini_db_path, tmp_path):
+    """A second MCP client that starts the server as its own process, as an assistant would."""
+    import sys
+    from pathlib import Path
+
+    from fastmcp.client.transports import StdioTransport
+
+    shutil.copy(mini_db_path, tmp_path / "stdio.duckdb")
+    code = (
+        "import sys; from pathlib import Path; from mcp_server.server import make_server; "
+        "make_server(Path(sys.argv[1]), Path(sys.argv[2])).run('stdio')"
+    )
+    files = [str(tmp_path / "stdio.duckdb"), str(tmp_path / "agent.sqlite")]
+    root = str(Path(__file__).resolve().parents[1])
+    transport = StdioTransport(sys.executable, ["-c", code, *files], cwd=root)
+    result, text = call(transport, "waiting_time", start="invoice", end="clearing")
+    assert result is not None, text
+    assert result["values"]["median_days"] == 10

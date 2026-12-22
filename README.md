@@ -3,8 +3,9 @@
 An AI agent that explains why a purchasing process is slow, proves its answer with data, and asks a
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
-> **Status: in progress.** The database and the analysis without AI are finished (phases 1 and 2). The
-> agent, its evaluation and the web app come next.
+> **Status: in progress.** The database, the analysis, the tool server and the agent workflow are built
+> and tested (phases 1 to 3). The agent has so far only been tested with recorded model answers. Its
+> accuracy with a real language model is not measured yet, so no score is shown here.
 
 ## First finding: payment blocks matter less than they seem
 
@@ -36,6 +37,21 @@ uv run python -m reports.make --models
 
 The first command downloads the log (729 MB, checked by MD5), converts it and compares the result with
 the published totals. The second rebuilds both reports and every chart. The university's server can be slow; a stopped download continues where it ended.
+
+## Ask a question
+
+Copy `.env.example` to `.env`, choose a language model, then:
+
+```
+uv run python -m agent.cli "Do payment blocks lead to later clearing?"
+```
+
+The agent decides whether the data can answer, calls the tools, and writes a reference such as
+`{{comp-3fa1c2.like_for_like_gap}}` instead of a number. Code fills in the value. A draft with an
+invented number is sent back once and then dropped. A proposal is stored only after a person approves
+that exact text.
+
+The same tools work in [other assistants](docs/connect-another-assistant.md).
 
 ## Data
 

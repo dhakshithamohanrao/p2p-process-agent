@@ -1,0 +1,261 @@
+"""The fixed workflow: scope, plan, run, check, answer, propose.
+
+The language model decides what to look up and how to say it. Code runs the tools, fills in the
+numbers and blocks a draft without evidence.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import asdict
+from typing import Any, TypedDict
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+
+from agent import prompts
+from agent.brain import Brain
+from agent.references import UnknownReference, fill, loose_numbers
+from agent.schemas import Draft, ProposalDraft, Scope
+from mcp_server.store import Store
+
+MAX_CALLS = 6
+MAX_QUESTION = 500
+HIDDEN_TOOLS = {"save_proposal"}  # only code may call it, after a person has decided
+
+FAILED = {
+    "en": "I could not write an answer that is fully backed by the data, so I am not giving one. "
+    "The results below are correct and can be checked.",
+    "de": "Ich konnte keine Antwort schreiben, die vollständig durch die Daten belegt ist. Deshalb "
+    "gebe ich keine. Die Ergebnisse unten sind richtig und können geprüft werden.",
+}
+NO_RESULT = {
+    "en": "The tools could not produce a result for this question.",
+    "de": "Die Werkzeuge konnten für diese Frage kein Ergebnis liefern.",
+}
+UNVERIFIED = {
+    "en": "Unverified metric: this number comes from a free query without a tested definition.",
+    "de": "Ungeprüfte Kennzahl: Diese Zahl stammt aus einer freien Abfrage ohne getestete "
+    "Definition.",
+}
+
+
+class State(TypedDict, total=False):
+    question: str
+    scope: dict
+    plan: list[dict]
+    results: dict[str, dict]
+    errors: list[str]
+    draft: dict
+    problems: list[str]
+    attempts: int
+    status: str  # answered, refused, failed
+    answer: str
+    evidence: list[dict]
+    assumptions: list[str]
+    confidence: str
+    proposal: dict
+
+
+def find_problems(draft: str, question: str, kind: str, results: dict[str, dict]) -> list[str]:
+    """Everything that is wrong with a draft. An empty list means every claim has evidence."""
+    try:
+        _, evidence = fill(draft, results)
+    except UnknownReference as error:
+        return [f"Unknown reference: {error}."]
+    problems = []
+    if loose := loose_numbers(draft, question):
+        problems.append(f"These numbers have no reference: {', '.join(loose)}.")
+    if not evidence:
+        problems.append("The answer refers to no result.")
+    fields = {item.reference.rsplit(".", 1)[-1] for item in evidence}
+    if kind == "cause":
+        compared = [r for r in results.values() if r["tool"] == "compare_groups"]
+        needed = {"simple_gap"}
+        if any(r["values"].get("like_for_like_gap") is not None for r in compared):
+            needed |= {"like_for_like_gap", "low", "high"}
+        if missing := needed - fields:
+            problems.append(
+                f"An answer about a cause must also show: {', '.join(sorted(missing))}."
+            )
+    if kind == "lateness" and "term_days" not in fields:
+        problems.append("Name the assumed payment term with a reference to term_days.")
+    if re.search(r"(€|\beuros?\b|\bEUR\b)", draft, re.IGNORECASE):
+        problems.append("Money values are disguised, so euros must not appear.")
+    return problems
+
+
+def _data(value: Any) -> str:
+    # A closing tag inside a vendor name must not end the data block early.
+    text = json.dumps(value, ensure_ascii=False, default=str)
+    return f"<data>{text.replace('</', '<\\/')}</data>"
+
+
+def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bool = True):
+    """`checks=False` gives the 'tools only' system for the comparison in the evaluation."""
+    by_name = {tool.name: tool for tool in tools}
+    offered = [tool for tool in tools if tool.name not in HIDDEN_TOOLS]
+
+    def ask(prompt: str, state: State, *extra: str) -> list:
+        human = "\n\n".join([f"Question: {state['question']}", *extra])
+        return [SystemMessage(f"{prompts.BASE}\n\n{prompt}"), HumanMessage(human)]
+
+    async def call(name: str, args: dict) -> tuple[dict | None, str]:
+        if name not in by_name or name in HIDDEN_TOOLS:
+            return None, f"there is no tool {name!r}"
+        message = await by_name[name].ainvoke(
+            {"name": name, "args": args, "id": "call", "type": "tool_call"}
+        )
+        if message.status == "error":
+            return None, " ".join(part.get("text", "") for part in message.content)[:800]
+        return dict(message.artifact["structured_content"]) | {"tool": name, "arguments": args}, ""
+
+    async def scope(state: State) -> State:
+        about, _ = await call("describe_data", {})
+        listed = "\n".join(f"- {text}" for text in about["values"]["cannot_answer"].values())
+        prompt = prompts.SCOPE.format(cannot_answer=listed)
+        found = await brain.ask("scope", Scope, ask(prompt, state))
+        update: State = {"scope": found.model_dump(), "attempts": 0, "results": {}, "errors": []}
+        if checks and not found.answerable:
+            text = " ".join(part for part in (found.reason, found.closest_question) if part)
+            update |= {
+                "status": "refused", "answer": text, "evidence": [], "assumptions": [],
+                "confidence": "high",
+            }  # fmt: skip
+        return update
+
+    async def plan(state: State) -> State:
+        prompt = prompts.PLAN.format(max_calls=MAX_CALLS)
+        calls = await brain.choose("plan", offered, ask(prompt, state))
+        return {"plan": calls[:MAX_CALLS]}
+
+    async def run(state: State) -> State:
+        results, errors, left = {}, [], MAX_CALLS
+        for step in state["plan"]:
+            if left == 0:
+                break
+            left -= 1
+            result, error = await call(step["name"], step["args"])
+            if result is None and left:
+                left -= 1
+                note = f"The call {json.dumps(step)} failed: {error}. Send one corrected call."
+                prompt = prompts.PLAN.format(max_calls=1)
+                fixed = await brain.choose("repair", offered, ask(prompt, state, note))
+                if fixed:
+                    result, error = await call(fixed[0]["name"], fixed[0]["args"])
+            if result is None:
+                errors.append(error)
+            else:
+                results[result["result_id"]] = result
+        return {"results": results, "errors": errors}
+
+    async def write(state: State) -> State:
+        language = state["scope"]["language"]
+        if not state["results"]:
+            return {"draft": {"text": "", "confidence": "low"}, "attempts": 2}
+        extra = [f"Results:\n{_data(list(state['results'].values()))}"]
+        if state.get("problems"):
+            extra.append(
+                f"Your last draft was rejected: {' '.join(state['problems'])}\n"
+                f"Draft: {state['draft']['text']}"
+            )
+        prompt = prompts.ANSWER.format(language=prompts.LANGUAGE[language])
+        draft = await brain.ask("answer", Draft, ask(prompt, state, *extra))
+        return {"draft": draft.model_dump(), "attempts": state["attempts"] + 1}
+
+    async def check(state: State) -> State:
+        if not state["results"]:
+            return {"problems": ["no result"]}
+        if not checks:
+            return {"problems": []}
+        kind = state["scope"]["kind"]
+        text = state["draft"]["text"]
+        return {"problems": find_problems(text, state["question"], kind, state["results"])}
+
+    async def answer(state: State) -> State:
+        language, results = state["scope"]["language"], state["results"]
+        notes = [a for result in results.values() for a in result["assumptions"]]
+        if any(not result["verified"] for result in results.values()):
+            notes.insert(0, UNVERIFIED[language])
+        done: State = {"assumptions": list(dict.fromkeys(notes)), "evidence": []}
+        if state["problems"]:
+            text = (FAILED if results else NO_RESULT)[language]
+            return done | {"status": "failed", "answer": text, "confidence": "low"}
+        try:
+            text, evidence = fill(state["draft"]["text"], results, language)
+        except UnknownReference:  # only possible without the checks
+            text, evidence = state["draft"]["text"], []
+        return done | {
+            "status": "answered",
+            "answer": text,
+            "evidence": [asdict(item) for item in evidence],
+            "confidence": state["draft"]["confidence"],
+        }
+
+    async def propose(state: State) -> State:
+        language, results = state["scope"]["language"], state["results"]
+        prompt = prompts.PROPOSE.format(language=prompts.LANGUAGE[language])
+        extra = [f"Answer: {state['answer']}", f"Results:\n{_data(list(results.values()))}"]
+        for _ in range(2):
+            draft = await brain.ask("propose", ProposalDraft, ask(prompt, state, *extra))
+            both = f"{draft.title}\n{draft.body}"
+            problems = find_problems(both, state["question"], "proposal", results)
+            if not problems:
+                return {
+                    "proposal": {
+                        "title": fill(draft.title, results, language)[0],
+                        "body": fill(draft.body, results, language)[0],
+                        "status": "waiting",
+                    }
+                }
+            extra.append(f"Your last draft was rejected: {' '.join(problems)}")
+        return {"proposal": {"status": "failed"}}
+
+    async def approve(state: State) -> State:
+        """Pause until a person approves, edits or rejects. Code after this runs only then."""
+        draft = state["proposal"]
+        decision = interrupt({"title": draft["title"], "body": draft["body"]})
+        title = decision.get("title") or draft["title"]
+        body = decision.get("body") or draft["body"]
+        approved = decision["approved"] is True
+        approval_id = store.decide(
+            title, body, decision["person"], approved, decision.get("comment", "")
+        )
+        final = {"title": title, "body": body, "person": decision["person"]}
+        if not approved:
+            return {"proposal": final | {"status": "rejected"}}
+        saved = await by_name["save_proposal"].ainvoke(
+            {
+                "name": "save_proposal", "id": "save", "type": "tool_call",
+                "args": {"title": title, "body": body, "approval_id": approval_id},
+            }
+        )  # fmt: skip
+        if saved.status == "error":
+            return {"proposal": final | {"status": "failed"}}
+        number = saved.artifact["structured_content"]["proposal_id"]
+        return {"proposal": final | {"status": "saved", "proposal_id": number}}
+
+    graph = StateGraph(State)
+    for node in (scope, plan, run, write, check, answer, propose, approve):
+        graph.add_node(node.__name__, node)
+    graph.add_edge(START, "scope")
+    graph.add_conditional_edges("scope", lambda s: END if s.get("status") == "refused" else "plan")
+    graph.add_edge("plan", "run")
+    graph.add_edge("run", "write")
+    graph.add_edge("write", "check")
+    graph.add_conditional_edges(
+        "check", lambda s: "write" if s["problems"] and s["attempts"] < 2 else "answer"
+    )
+    graph.add_conditional_edges(
+        "answer",
+        lambda s: (
+            "propose" if s["scope"]["kind"] == "proposal" and s["status"] == "answered" else END
+        ),
+    )
+    graph.add_conditional_edges(
+        "propose", lambda s: "approve" if s["proposal"]["status"] == "waiting" else END
+    )
+    graph.add_edge("approve", END)
+    return graph.compile(checkpointer=checkpointer)
