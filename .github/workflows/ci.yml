@@ -25,4 +25,43 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run --no-sync pytest -q --cov=pipeline --cov=data --cov=metrics --cov=mining --cov=reports --cov=mcp_server --cov=agent --cov=evals --cov=early_warning --cov-report=term-missing
+      - run: uv run --no-sync pytest -q --cov=pipeline --cov=data --cov=metrics --cov=mining --cov=reports --cov=mcp_server --cov=agent --cov=evals --cov=early_warning --cov=api --cov-report=term-missing
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: docker build --target app -t p2p .
+      - name: Build a tiny database
+        run: |
+          uv sync --locked --no-default-groups --group agent
+          mkdir -p tiny
+          uv run --no-sync python -c "
+          from pathlib import Path
+          from pipeline.build import build
+          from tests.mini_log import write_log
+          build(write_log(Path('tiny/mini.xes')), Path('tiny/p2p.duckdb'), workers=1)"
+          chmod -R a+rwX tiny
+      - name: Start the container and run an example
+        run: |
+          docker run -d --name p2p -p 8501:8501 -v "$PWD/tiny:/app/data/work" p2p
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8501/_stcore/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8501/_stcore/health
+          docker exec p2p python -c "
+          from api.client import call, events
+          assert call('GET', '/status')['model'] is None
+          assert list(events('/examples/german'))[-1]['status'] == 'answered'"
+          ! curl -s -m 3 http://127.0.0.1:8001/status
+      - if: failure()
+        run: docker logs p2p
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false
+      - run: terraform validate

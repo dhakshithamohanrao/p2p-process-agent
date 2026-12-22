@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS approvals (
 CREATE TABLE IF NOT EXISTS proposals (
     proposal_id TEXT PRIMARY KEY, created TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT NOT NULL, approval_id TEXT NOT NULL UNIQUE REFERENCES approvals);
+CREATE TABLE IF NOT EXISTS waiting (
+    thread_id TEXT PRIMARY KEY, created TEXT NOT NULL, question TEXT NOT NULL,
+    title TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, questions INTEGER NOT NULL);
 """
 
 
@@ -100,6 +104,44 @@ class Store:
             except sqlite3.IntegrityError as error:
                 raise NotApproved("this approval was already used") from error
         return proposal_id
+
+    def wait(self, thread_id: str, question: str, title: str, body: str) -> None:
+        """Remember a draft until a person decides, also after a restart."""
+        with closing(self._open()) as db, db:
+            db.execute(
+                "INSERT OR REPLACE INTO waiting VALUES (?, ?, ?, ?, ?)",
+                (thread_id, _now(), question, title, body),
+            )
+
+    def claim(self, thread_id: str) -> dict[str, Any] | None:
+        """Take a waiting draft. Only one of two simultaneous decisions can get it."""
+        with closing(self._open()) as db, db:
+            row = db.execute(
+                "DELETE FROM waiting WHERE thread_id = ? RETURNING *", [thread_id]
+            ).fetchone()
+        return dict(row) if row else None
+
+    def waiting(self) -> list[dict[str, Any]]:
+        with closing(self._open()) as db:
+            rows = db.execute("SELECT * FROM waiting ORDER BY created").fetchall()
+        return [dict(row) for row in rows]
+
+    def used_today(self) -> int:
+        with closing(self._open()) as db:
+            row = db.execute("SELECT questions FROM usage WHERE day = ?", [_now()[:10]]).fetchone()
+        return row["questions"] if row else 0
+
+    def count_question(self, limit: int) -> bool:
+        """Count one question. False if today's limit is already reached."""
+        if limit < 1:
+            return False
+        with closing(self._open()) as db, db:
+            row = db.execute(
+                """INSERT INTO usage VALUES (?, 1) ON CONFLICT (day)
+                DO UPDATE SET questions = questions + 1 WHERE questions < ? RETURNING questions""",
+                [_now()[:10], limit],
+            ).fetchone()
+        return row is not None
 
     def proposals(self) -> list[dict[str, Any]]:
         with closing(self._open()) as db:

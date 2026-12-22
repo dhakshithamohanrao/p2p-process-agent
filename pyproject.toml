@@ -23,6 +23,12 @@ agent = [
     "mcp==2.4.0",
     "sqlglot==30.41.0",
 ]
+app = [
+    "fastapi==0.168.4",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "streamlit==1.69.0",
+    "uvicorn>=0.58.0",
+]
 dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.13"]
 mining = ["pm4py==2.7.23.18", "matplotlib>=3.10"]
 warning = [
@@ -33,7 +39,7 @@ warning = [
 
 [tool.uv]
 package = false
-default-groups = ["dev", "mining", "agent", "warning"]
+default-groups = ["dev", "mining", "agent", "warning", "app"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -53,3 +59,5 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "reports/make.py" = ["E501"]
 "evals/questions.py" = ["E501", "E741"]
 "mcp_server/server.py" = ["E501"]
+"app_pages/*" = ["E501"]
+"streamlit_app.py" = ["E501"]

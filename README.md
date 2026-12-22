@@ -4,7 +4,7 @@ An AI agent that explains why a purchasing process is slow, proves its answer wi
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
 > **Status: in progress.** The database, the analysis, the tool server and the agent workflow are built
-> and tested, and so is the early warning list. The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
+> and tested, and so are the early warning list and the web app. The [120 test questions](evals/questions.py), the scorer and a text-to-SQL
 > baseline are ready too. No language model has answered them yet, so no score is shown here.
 
 ## First finding: payment blocks matter less than they seem
@@ -47,7 +47,19 @@ The first command downloads the log (729 MB, checked by MD5), converts it and co
 the published totals. The second rebuilds both
 reports and every chart. The third trains the early warning models. The university's server can be slow; a stopped download continues where it ended.
 
-## Ask a question
+## The app
+
+![A question, its answer and the evidence](docs/images/app.jpg)
+
+```
+uv run python serve.py
+```
+
+It has five pages: Ask, Process map, Early warning, Proposals and Quality. Without a language model, five
+prepared examples work: their wording is written by hand, and the tools fill in every number. See
+[how to run it in a container or on Azure](docs/deploy.md).
+
+## Ask a question in the terminal
 
 Copy `.env.example` to `.env`, choose a language model, then:
 

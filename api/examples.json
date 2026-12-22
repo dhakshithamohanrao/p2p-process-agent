@@ -1,0 +1,187 @@
+[
+ {
+  "id": "cause",
+  "question": "Do payment blocks lead to later clearing?",
+  "replies": [
+   {
+    "step": "scope",
+    "reply": {
+     "language": "en",
+     "answerable": true,
+     "kind": "cause",
+     "reason": "",
+     "closest_question": ""
+    }
+   },
+   {
+    "step": "plan",
+    "reply": [
+     {
+      "name": "compare_groups",
+      "args": {
+       "factor": "payment_block",
+       "start": "vendor_invoice",
+       "end": "clearing"
+      }
+     }
+    ]
+   },
+   {
+    "step": "answer",
+    "reply": {
+     "text": "Payment blocks go with later clearing, but the effect is smaller than it looks. Blocked items take {{$0.simple_gap}} days longer from the vendor's invoice date to clearing. Compared with items of the same vendor in the same month, the gap is {{$0.like_for_like_gap}} days, with an interval from {{$0.low}} to {{$0.high}} days. The verdict is {{$0.verdict}}: which vendors get blocked explains much of the simple gap.",
+     "confidence": "medium"
+    }
+   }
+  ]
+ },
+ {
+  "id": "late",
+  "question": "How many invoices are cleared late?",
+  "replies": [
+   {
+    "step": "scope",
+    "reply": {
+     "language": "en",
+     "answerable": true,
+     "kind": "lateness",
+     "reason": "",
+     "closest_question": ""
+    }
+   },
+   {
+    "step": "plan",
+    "reply": [
+     {
+      "name": "key_figures",
+      "args": {
+       "figure": "assumed_lateness",
+       "term_days": 30
+      }
+     },
+     {
+      "name": "key_figures",
+      "args": {
+       "figure": "assumed_lateness",
+       "term_days": 60
+      }
+     },
+     {
+      "name": "key_figures",
+      "args": {
+       "figure": "assumed_lateness",
+       "term_days": 90
+      }
+     }
+    ]
+   },
+   {
+    "step": "answer",
+    "reply": {
+     "text": "That depends on the payment term, and the log does not contain one. With an assumed term of {{$0.term_days}} days, {{$0.share_late}} of the items are late. With {{$1.term_days}} days it is {{$1.share_late}}, and with {{$2.term_days}} days {{$2.share_late}}. Items that were still open and not yet late are left out.",
+     "confidence": "medium"
+    }
+   }
+  ]
+ },
+ {
+  "id": "german",
+  "question": "Wie lange dauert es von der Rechnungsbuchung bis zum Ausgleich?",
+  "replies": [
+   {
+    "step": "scope",
+    "reply": {
+     "language": "de",
+     "answerable": true,
+     "kind": "fact",
+     "reason": "",
+     "closest_question": ""
+    }
+   },
+   {
+    "step": "plan",
+    "reply": [
+     {
+      "name": "waiting_time",
+      "args": {
+       "start": "invoice",
+       "end": "clearing"
+      }
+     }
+    ]
+   },
+   {
+    "step": "answer",
+    "reply": {
+     "text": "Im Median dauert es {{$0.median_days}} Tage von der Buchung der Rechnung bis zum Ausgleich. Bei einem von zehn Fällen sind es mehr als {{$0.p90_days}} Tage. Grundlage sind {{$0.n_items}} Positionen. Ausgleich ist ein Buchungsschritt und beweist keine Zahlung.",
+     "confidence": "high"
+    }
+   }
+  ]
+ },
+ {
+  "id": "refusal",
+  "question": "How many euros would we save if we removed all payment blocks?",
+  "replies": [
+   {
+    "step": "scope",
+    "reply": {
+     "language": "en",
+     "answerable": false,
+     "kind": "fact",
+     "reason": "This data cannot answer that. The money values are disguised, so only shares and rankings mean anything.",
+     "closest_question": "A question it can answer: do payment blocks lead to later clearing?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "proposal",
+  "question": "Suggest one change that could make clearing faster.",
+  "replies": [
+   {
+    "step": "scope",
+    "reply": {
+     "language": "en",
+     "answerable": true,
+     "kind": "proposal",
+     "reason": "",
+     "closest_question": ""
+    }
+   },
+   {
+    "step": "plan",
+    "reply": [
+     {
+      "name": "key_figures",
+      "args": {
+       "figure": "clearing_weekday"
+      }
+     },
+     {
+      "name": "compare_groups",
+      "args": {
+       "factor": "payment_block",
+       "start": "vendor_invoice",
+       "end": "clearing"
+      }
+     }
+    ]
+   },
+   {
+    "step": "answer",
+    "reply": {
+     "text": "Clearing happens mostly on one day: {{$0.days.4.share_events}} of all clearings are booked on a Thursday. An invoice that just misses that day usually waits for the next run. Payment blocks matter less: their like-for-like gap is {{$1.like_for_like_gap}} days, from {{$1.low}} to {{$1.high}}, against a simple gap of {{$1.simple_gap}} days.",
+     "confidence": "medium"
+    }
+   },
+   {
+    "step": "propose",
+    "reply": {
+     "title": "Test a second weekly clearing run",
+     "body": "**Problem.** Invoices wait for the weekly clearing run.\n\n**Evidence.** {{$0.days.4.share_events}} of all clearings are booked on a Thursday.\n\n**Change.** Add a second run on Monday for a few vendors, as a trial.\n\n**Risk.** More work for accounting. If the payment terms, not the weekday, decide the date, nothing gets faster.\n\n**How to measure.** Compare the median days from booking to clearing with similar vendors that keep one run."
+    }
+   }
+  ]
+ }
+]

@@ -92,3 +92,26 @@ def step_graph(frame: pd.DataFrame) -> pd.DataFrame:
     )[following]
     graph = pairs.groupby(["source", "target"])["days"].agg(n="size", median_days="median")
     return graph.reset_index().sort_values("n", ascending=False, ignore_index=True)
+
+
+def all_steps(db: duckdb.DuckDBPyConnection, min_share: float = 0.01) -> dict[str, dict]:
+    """The steps of every category for the interactive map. Very rare steps are left out."""
+    found = {}
+    for (category,) in db.execute(
+        "SELECT category_code FROM items GROUP BY 1 ORDER BY count(*) DESC"
+    ).fetchall():
+        frame, left_out = load_log(db, category)
+        n_items = int(frame["case:concept:name"].nunique())
+        graph = step_graph(frame)
+        found[category] = {
+            "n_items": n_items,
+            "n_left_out": left_out,
+            "steps": [
+                {
+                    "source": row.source, "target": row.target, "n": int(row.n),
+                    "share": round(row.n / n_items, 4), "median_days": round(row.median_days, 2),
+                }
+                for row in graph[graph["n"] >= min_share * n_items].itertuples()
+            ],
+        }  # fmt: skip
+    return found

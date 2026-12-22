@@ -8,7 +8,7 @@ from pathlib import Path
 
 import duckdb
 
-from mining.discover import load_log, step_graph
+from mining.discover import all_steps, load_log, step_graph
 from mining.run import discover_all
 from pipeline.build import DATABASE, LIMITS
 from pipeline.checks import published_checks, rule_checks
@@ -288,6 +288,9 @@ def main() -> None:
         checks = published_checks(db) + rule_checks(db)
         frame, _ = load_log(db, "3way_before")
         images = DOCS / "images"
+        (results / "process_map.json").write_text(
+            json.dumps(all_steps(db), indent=1) + "\n", encoding="utf-8"
+        )
         charts.process_map(
             step_graph(frame), frame["case:concept:name"].nunique(), images / "process_map.png"
         )

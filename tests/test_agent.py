@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import shutil
 import warnings
 
@@ -22,21 +21,6 @@ with warnings.catch_warnings():
     from langchain.mcp import MCPAdapter
 
 
-class Recorded(RecordedBrain):
-    """Lets a stored draft write `$0`, `$1` for the results of this run, whose IDs are random."""
-
-    def _next(self, step, messages):
-        reply = super()._next(step, messages)
-        content = str(messages[-1].content)
-        if "<data>" not in content:
-            return reply
-        results = json.loads(content.split("<data>")[1].split("</data>")[0].replace("<\\/", "</"))
-        text = json.dumps(reply)
-        for number, result in enumerate(results):
-            text = text.replace(f"${number}.", f"{result['result_id']}.")
-        return json.loads(text)
-
-
 @pytest.fixture
 def ask(mini_db_path, tmp_path):
     shutil.copy(mini_db_path, tmp_path / "db.duckdb")
@@ -44,7 +28,7 @@ def ask(mini_db_path, tmp_path):
     store = Store(tmp_path / "agent.sqlite")
 
     def go(question, *replies, resume=None, checks=True):
-        brain = Recorded([{"step": step, "reply": reply} for step, reply in replies])
+        brain = RecordedBrain([{"step": step, "reply": reply} for step, reply in replies])
 
         async def run():
             async with MCPAdapter(server) as adapter:

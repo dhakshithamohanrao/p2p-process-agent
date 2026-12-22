@@ -80,7 +80,18 @@ class RecordedBrain:
             raise AssertionError(f"expected step {reply['step']!r}, the agent asked {step!r}")
         self.seen.append((step, "\n".join(str(m.content) for m in messages)))
         self.tokens += 100
-        return reply["reply"]
+        return self._name_results(reply["reply"], str(messages[-1].content))
+
+    @staticmethod
+    def _name_results(reply: Any, content: str) -> Any:
+        """The IDs of results are random, so a stored draft writes `$0.` and `$1.` instead."""
+        if "<data>" not in content:
+            return reply
+        data = content.split("<data>")[1].split("</data>")[0].replace("<\\/", "</")
+        text = json.dumps(reply)
+        for number, result in enumerate(json.loads(data)):
+            text = text.replace(f"${number}.", f"{result['result_id']}.")
+        return json.loads(text)
 
     async def ask(self, step: str, schema: type[Answer], messages: Sequence) -> Answer:
         return schema.model_validate(self._next(step, messages))

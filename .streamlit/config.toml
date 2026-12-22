@@ -1,0 +1,10 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#1f6fc9"
+paddingTop = "4.5rem"
