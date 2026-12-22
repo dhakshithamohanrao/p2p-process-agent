@@ -1,0 +1,38 @@
+[
+  {
+    "category": "3way_before",
+    "n_items": 221010,
+    "n_left_out": 134,
+    "n_used": 220876,
+    "fitness": 0.9944869781349173,
+    "share_fitting": 0.8982143827305819,
+    "n_transitions": 39
+  },
+  {
+    "category": "3way_after",
+    "n_items": 15182,
+    "n_left_out": 1950,
+    "n_used": 13232,
+    "fitness": 0.9697008377018972,
+    "share_fitting": 0.569755139056832,
+    "n_transitions": 34
+  },
+  {
+    "category": "consignment",
+    "n_items": 14498,
+    "n_left_out": 0,
+    "n_used": 14498,
+    "fitness": 0.99992872580126,
+    "share_fitting": 0.999724099875845,
+    "n_transitions": 15
+  },
+  {
+    "category": "2way",
+    "n_items": 1044,
+    "n_left_out": 0,
+    "n_used": 1044,
+    "fitness": 0.9858424617293737,
+    "share_fitting": 0.6676245210727969,
+    "n_transitions": 8
+  }
+]

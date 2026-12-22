@@ -52,7 +52,7 @@ def check_rules(
             SELECT count(*), count(*) FILTER ({rule.broken}),
                    list(item_id ORDER BY item_id) FILTER ({rule.broken})[1:{int(examples)}]
             FROM items JOIN milestones USING (item_id)
-            WHERE category_code = $category AND ({rule.applies})"""  # noqa: S608
+            WHERE category_code = $category AND NOT bad_date AND ({rule.applies})"""  # noqa: S608
         n, broken, sample = db.execute(sql, {"category": rule.category}).fetchone()
         found.append(
             {

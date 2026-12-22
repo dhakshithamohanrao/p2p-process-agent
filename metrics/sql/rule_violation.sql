@@ -9,3 +9,4 @@ SELECT
         FILTER (receipt IS NULL OR receipt > clearing)[1:5] AS examples
 FROM scope
 WHERE category_code IN ('3way_before', '3way_after') AND goods_receipt AND clearing IS NOT NULL
+  AND NOT bad_date

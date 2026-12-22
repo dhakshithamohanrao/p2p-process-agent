@@ -53,6 +53,7 @@ def test_an_empty_selection_is_not_an_error(mini_db):
         lambda db: lib.waiting_time(db, "invoice", "invoice; DROP TABLE items"),
         lambda db: lib.assumed_lateness(db, -1),
         lambda db: lib.top_variants(db, 0),
+        lambda db: lib.compare_groups(db, "user_id"),
         lambda db: lib.rework(db, Filters(category="4way")),
     ],
 )
@@ -129,3 +130,25 @@ def test_weekday_counts_actions_and_events(mini_db):
     days = {row["weekday"]: row for row in lib.clearing_weekday(mini_db).values["days"]}
     # 25 January 2018 was a Thursday: two items cleared by one click.
     assert (days[4]["n_events"], days[4]["n_actions"]) == (2, 1)
+
+
+def test_comparison_with_too_few_items_says_so(mini_db):
+    # Item 3 is the only blocked one: 30 days, against 10, 10, 20, 10 and 10.
+    values = lib.compare_groups(mini_db, "payment_block", "invoice", "clearing").values
+    assert (values["simple_gap"], values["n_group"], values["n_other"]) == (18, 1, 5)
+    assert (values["like_for_like_gap"], values["verdict"]) == (None, "not comparable")
+
+
+@pytest.mark.full_data
+def test_early_findings_of_the_blueprint(full_db):
+    group = Filters(category="3way_before")
+    assert lib.waiting_time(full_db, "invoice", "clearing", group).values[
+        "median_days"
+    ] == pytest.approx(43, abs=0.5)
+    broken = lib.rule_violation(full_db, group).values
+    assert (broken["n_violations"], broken["n_items"]) == (653, 173_504)
+    shares = [lib.assumed_lateness(full_db, d).values["share_late"] for d in (30, 60, 90)]
+    assert shares == pytest.approx([0.89, 0.55, 0.23], abs=0.03)
+    block = lib.compare_groups(full_db, "payment_block").values
+    assert block["simple_gap"] == pytest.approx(8.3, abs=0.6)
+    assert block["like_for_like_gap"] == pytest.approx(2.9, abs=0.6)

@@ -1,0 +1,340 @@
+{
+  "waits": {
+    "created_receipt": {
+      "median_days": 9.35138888888889,
+      "p90_days": 32.14972222222225,
+      "mean_days": 15.03786029199295,
+      "n_items": 199198,
+      "n_negative": 0,
+      "n_left_out": 7276
+    },
+    "receipt_invoice": {
+      "median_days": 8.73611111111111,
+      "p90_days": 42.90923611111112,
+      "mean_days": 17.587540112675715,
+      "n_items": 187510,
+      "n_negative": 14992,
+      "n_left_out": 11732
+    },
+    "invoice_clearing": {
+      "median_days": 42.93541666666667,
+      "p90_days": 97.91527777777777,
+      "mean_days": 49.15077615323397,
+      "n_items": 164405,
+      "n_negative": 10,
+      "n_left_out": 8911
+    },
+    "created_clearing": {
+      "median_days": 77.06388888888888,
+      "p90_days": 126.30486111111111,
+      "mean_days": 80.24545185285575,
+      "n_items": 167711,
+      "n_negative": 0,
+      "n_left_out": 5987
+    }
+  },
+  "joined_mean_days": 30.214615137141678,
+  "per_item_mean_days": 48.34523736178311,
+  "vendor_share_of_variance": 0.6588182249533678,
+  "areas": [
+    {
+      "area": "Packaging",
+      "n_items": 73120,
+      "median_days": 69.25381944444445
+    },
+    {
+      "area": "Sales",
+      "n_items": 52752,
+      "median_days": 24.94965277777778
+    },
+    {
+      "area": "Trading & End Products",
+      "n_items": 15314,
+      "median_days": 26.846180555555556
+    },
+    {
+      "area": "Additives",
+      "n_items": 11721,
+      "median_days": 51.928472222222226
+    },
+    {
+      "area": "CAPEX & SOCS",
+      "n_items": 4908,
+      "median_days": 19.898611111111112
+    },
+    {
+      "area": "Latex & Monomers",
+      "n_items": 2864,
+      "median_days": 58.03402777777778
+    }
+  ],
+  "block_release": {
+    "days_to_release": 5.586111111111111,
+    "days_after": 29.444444444444443,
+    "n_items": 45292
+  },
+  "comparisons": {
+    "payment_block_vendor_invoice": {
+      "simple_gap": 8.79801724395223,
+      "like_for_like_gap": 3.4452284094028482,
+      "low": 0.744204486719508,
+      "high": 6.822994155044776,
+      "verdict": "uncertain",
+      "n_group": 46737,
+      "n_other": 129522,
+      "n_group_compared": 37983,
+      "n_vendors_compared": 312,
+      "top_vendor_weight": 0.14656556880709792,
+      "gap_without_top_vendors": 5.964198155737783,
+      "factor": "payment_block",
+      "start": "vendor_invoice",
+      "end": "clearing"
+    },
+    "payment_block_invoice": {
+      "simple_gap": 11.52304840792877,
+      "like_for_like_gap": 5.670177041914343,
+      "low": 2.721931862714988,
+      "high": 8.581600864875977,
+      "verdict": "strong",
+      "n_group": 45316,
+      "n_other": 127680,
+      "n_group_compared": 35492,
+      "n_vendors_compared": 310,
+      "top_vendor_weight": 0.15521807731319734,
+      "gap_without_top_vendors": 7.9354164595190495,
+      "factor": "payment_block",
+      "start": "invoice",
+      "end": "clearing"
+    },
+    "price_or_quantity_change_vendor_invoice": {
+      "simple_gap": 5.909859998432182,
+      "like_for_like_gap": 0.9301686421980493,
+      "low": -0.06451879469558067,
+      "high": 2.0142741026905133,
+      "verdict": "no clear effect",
+      "n_group": 18286,
+      "n_other": 157973,
+      "n_group_compared": 13981,
+      "n_vendors_compared": 273,
+      "top_vendor_weight": 0.088334167799156,
+      "gap_without_top_vendors": 1.329422578571423,
+      "factor": "price_or_quantity_change",
+      "start": "vendor_invoice",
+      "end": "clearing"
+    },
+    "price_or_quantity_change_invoice": {
+      "simple_gap": 1.2233985908320193,
+      "like_for_like_gap": 1.322846062979483,
+      "low": 0.04707212894678885,
+      "high": 2.6603723403083945,
+      "verdict": "uncertain",
+      "n_group": 17536,
+      "n_other": 155460,
+      "n_group_compared": 13144,
+      "n_vendors_compared": 271,
+      "top_vendor_weight": 0.09220937309799147,
+      "gap_without_top_vendors": 0.7431450393956092,
+      "factor": "price_or_quantity_change",
+      "start": "invoice",
+      "end": "clearing"
+    },
+    "several_receipts_vendor_invoice": {
+      "simple_gap": -2.4060232941190236,
+      "like_for_like_gap": 0.7988532146545506,
+      "low": -0.359893816431533,
+      "high": 1.8054595592608271,
+      "verdict": "no clear effect",
+      "n_group": 5864,
+      "n_other": 170395,
+      "n_group_compared": 3177,
+      "n_vendors_compared": 114,
+      "top_vendor_weight": 0.11898016997167139,
+      "gap_without_top_vendors": 0.5311978511600179,
+      "factor": "several_receipts",
+      "start": "vendor_invoice",
+      "end": "clearing"
+    },
+    "several_receipts_invoice": {
+      "simple_gap": -9.871755491058977,
+      "like_for_like_gap": -0.17884530218565226,
+      "low": -1.8885571667640215,
+      "high": 1.4664985506212624,
+      "verdict": "no clear effect",
+      "n_group": 3860,
+      "n_other": 169136,
+      "n_group_compared": 1537,
+      "n_vendors_compared": 79,
+      "top_vendor_weight": 0.09824333116460637,
+      "gap_without_top_vendors": -0.20956165728191956,
+      "factor": "several_receipts",
+      "start": "invoice",
+      "end": "clearing"
+    }
+  },
+  "strict_payment_block": {
+    "vendor_invoice": {
+      "simple_gap": 8.290956953654984,
+      "like_for_like_gap": 2.8987026079773797,
+      "low": 0.23907668553115,
+      "high": 6.373694506504353,
+      "verdict": "uncertain",
+      "n_group": 43720,
+      "n_other": 124167,
+      "n_group_compared": 35565,
+      "n_vendors_compared": 284,
+      "top_vendor_weight": 0.15225643188528049,
+      "gap_without_top_vendors": 5.350654153999799
+    },
+    "invoice": {
+      "simple_gap": 11.335543027949534,
+      "like_for_like_gap": 5.6387353043986135,
+      "low": 2.6066244019651776,
+      "high": 8.676887469119603,
+      "verdict": "strong",
+      "n_group": 43720,
+      "n_other": 124167,
+      "n_group_compared": 34358,
+      "n_vendors_compared": 297,
+      "top_vendor_weight": 0.15760521567029512,
+      "gap_without_top_vendors": 7.995045973786682
+    }
+  },
+  "weekday": [
+    {
+      "weekday": 1,
+      "n_events": 1200,
+      "n_actions": 568,
+      "share_events": 0.006173061787204272
+    },
+    {
+      "weekday": 2,
+      "n_events": 2745,
+      "n_actions": 1573,
+      "share_events": 0.014120878838229772
+    },
+    {
+      "weekday": 3,
+      "n_events": 7139,
+      "n_actions": 2357,
+      "share_events": 0.036724573415709415
+    },
+    {
+      "weekday": 4,
+      "n_events": 145918,
+      "n_actions": 45852,
+      "share_events": 0.7506340248877275
+    },
+    {
+      "weekday": 5,
+      "n_events": 37098,
+      "n_actions": 13002,
+      "share_events": 0.19084020515142006
+    },
+    {
+      "weekday": 6,
+      "n_events": 108,
+      "n_actions": 37,
+      "share_events": 0.0005555755608483844
+    },
+    {
+      "weekday": 7,
+      "n_events": 185,
+      "n_actions": 27,
+      "share_events": 0.0009516803588606585
+    }
+  ],
+  "rework": {
+    "n_items": 251734,
+    "n_rework": 33460,
+    "share_rework": 0.1329180801957622,
+    "n_changed": 26489,
+    "n_cancelled": 8357,
+    "n_reactivated": 529,
+    "n_repeated_receipts": 12678
+  },
+  "rules": [
+    {
+      "rule": "before-1",
+      "category": "3way_before",
+      "text": "Goods are received before the invoice is cleared",
+      "n_items": 173504,
+      "n_broken": 653,
+      "share_broken": 0.0037636019918849133,
+      "examples": [
+        "2000013508_00001",
+        "4507001238_00140",
+        "4507001697_00010",
+        "4507002401_00010",
+        "4507002729_00010"
+      ]
+    },
+    {
+      "rule": "before-2",
+      "category": "3way_before",
+      "text": "An invoice is recorded before it is cleared",
+      "n_items": 173504,
+      "n_broken": 397,
+      "share_broken": 0.0022881316857248247,
+      "examples": [
+        "4507001456_00040",
+        "4507002401_00010",
+        "4507002729_00010",
+        "4507003909_00010",
+        "4507003909_00020"
+      ]
+    },
+    {
+      "rule": "after-1",
+      "category": "3way_after",
+      "text": "Goods are received before the invoice is recorded",
+      "n_items": 11076,
+      "n_broken": 0,
+      "share_broken": 0.0,
+      "examples": []
+    },
+    {
+      "rule": "after-2",
+      "category": "3way_after",
+      "text": "Goods are received before the invoice is cleared",
+      "n_items": 9624,
+      "n_broken": 1,
+      "share_broken": 0.00010390689941812137,
+      "examples": [
+        "4508071078_00010"
+      ]
+    },
+    {
+      "rule": "after-3",
+      "category": "3way_after",
+      "text": "An invoice is recorded before it is cleared",
+      "n_items": 9624,
+      "n_broken": 9,
+      "share_broken": 0.0009351620947630922,
+      "examples": [
+        "4507005362_00010",
+        "4507005362_00030",
+        "4507005362_00050",
+        "4507017385_00010",
+        "4507036327_00020"
+      ]
+    },
+    {
+      "rule": "2way-1",
+      "category": "2way",
+      "text": "An invoice is recorded before it is cleared",
+      "n_items": 289,
+      "n_broken": 0,
+      "share_broken": 0.0,
+      "examples": []
+    },
+    {
+      "rule": "consignment-1",
+      "category": "consignment",
+      "text": "No invoice is recorded on the order",
+      "n_items": 14497,
+      "n_broken": 0,
+      "share_broken": 0.0,
+      "examples": []
+    }
+  ]
+}

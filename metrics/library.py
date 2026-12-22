@@ -9,10 +9,13 @@ from typing import Any, Literal, get_args
 
 import duckdb
 
+from metrics.compare import MIN_PER_CELL, compare
+
 SQL = Path(__file__).parent / "sql"
 Category = Literal["3way_before", "3way_after", "2way", "consignment"]
 Start = Literal["created", "vendor_invoice", "receipt", "invoice"]
 End = Literal["receipt", "invoice", "clearing"]
+Factor = Literal["payment_block", "price_or_quantity_change", "cancellation", "several_receipts"]
 ORDER = {"created": 0, "vendor_invoice": 1, "receipt": 2, "invoice": 3, "clearing": 4}
 
 ONCE = "Only items where both steps happened exactly once"
@@ -73,7 +76,37 @@ def waiting_time(db, start: Start, end: End, filters: Filters = Filters()) -> Re
         raise ValueError(f"cannot measure from {start!r} to {end!r}")
     values = _rows(db, "waiting_time", filters, start=start, end=end)[0]
     notes = [ONCE, DATES] + ([CLEARED] if end == "clearing" else [])
+    if values["n_negative"]:
+        notes.append("Items where the second step came first count with a negative wait")
     return _result("waiting_time", values, filters, *notes)
+
+
+def compare_groups(
+    db,
+    factor: Factor,
+    start: Start = "vendor_invoice",
+    end: End = "clearing",
+    filters: Filters = Filters(),
+) -> Result:
+    """The wait of items with a feature against items without it, simple and like-for-like."""
+    if factor not in get_args(Factor):
+        raise ValueError(f"unknown factor {factor!r}, use one of {get_args(Factor)}")
+    if start not in get_args(Start) or end not in get_args(End) or ORDER[start] >= ORDER[end]:
+        raise ValueError(f"cannot measure from {start!r} to {end!r}")
+    params = asdict(filters) | {"factor": factor, "start": start, "end": end}
+    frame = db.execute(_sql("comparison_items"), params).df()
+    values = asdict(compare(frame)) | {"factor": factor, "start": start, "end": end}
+    return _result(
+        "compare_groups",
+        values,
+        filters,
+        f"Like-for-like compares items of the same vendor and month, at least {MIN_PER_CELL} "
+        "on each side",
+        "This is not an experiment: other differences inside a vendor and month can remain",
+        ONCE,
+        DATES,
+        *([CLEARED] if end == "clearing" else []),
+    )
 
 
 def completion(db, filters: Filters = Filters()) -> Result:
@@ -105,6 +138,7 @@ def rule_violation(db, filters: Filters = Filters()) -> Result:
         _rows(db, "rule_violation", filters)[0],
         filters,
         "Only cleared 3-way match items that require a goods receipt",
+        DATES,
         "These are candidates for review, not proven violations",
     )
 

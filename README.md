@@ -3,8 +3,19 @@
 An AI agent that explains why a purchasing process is slow, proves its answer with data, and asks a
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
-> **Status: in progress.** Phase 1 (trustworthy data) is being built. Results appear here only after
-> they are measured.
+> **Status: in progress.** The database and the analysis without AI are finished (phases 1 and 2). The
+> agent, its evaluation and the web app come next.
+
+## First finding: payment blocks matter less than they seem
+
+Invoices with a payment block take **8.8 days longer** to clear. Compared with invoices from the same
+vendor in the same month, the gap shrinks to **3.4 days, with a 95% interval from 0.7 to 6.8**. Most of
+the simple gap comes from *which vendors* get blocked.
+
+![Simple against like-for-like gap](docs/images/payment_block_gap.png)
+
+This is the mistake the agent has to avoid. Read the whole [bottleneck report](docs/bottleneck_report.md)
+and the [data report](docs/data_report.md).
 
 ## The idea
 
@@ -20,10 +31,11 @@ You need [uv](https://docs.astral.sh/uv/) and about 3 GB of free disk space.
 git clone https://github.com/dhakshithamohanrao/p2p-process-agent
 cd p2p-process-agent
 uv run python -m pipeline.build
+uv run python -m reports.make --models
 ```
 
-The command downloads the log (729 MB, checked by MD5), converts it and compares the result with the
-published totals. The university's server can be slow; a stopped download continues where it ended.
+The first command downloads the log (729 MB, checked by MD5), converts it and compares the result with
+the published totals. The second rebuilds both reports and every chart. The university's server can be slow; a stopped download continues where it ended.
 
 ## Data
 

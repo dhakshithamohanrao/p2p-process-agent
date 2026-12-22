@@ -1,0 +1,128 @@
+{
+  "flags": {
+    "items": 251734,
+    "bad_date": 266,
+    "deleted": 8839,
+    "cancelled": 8357,
+    "unfinished": 68057,
+    "several_invoices": 9644
+  },
+  "released_items": 961,
+  "events": 1595923,
+  "actions": 615637,
+  "users": {
+    "batch": 62969,
+    "human": 436588,
+    "unknown": 116080
+  },
+  "log_end": "2019-01-18 14:31:00",
+  "categories": {
+    "2way": 1044,
+    "3way_after": 15182,
+    "3way_before": 221010,
+    "consignment": 14498
+  },
+  "lateness": [
+    {
+      "n_items": 205138,
+      "n_late": 184843,
+      "share_late": 0.9010665990698944,
+      "n_undecided": 4548,
+      "term_days": 30
+    },
+    {
+      "n_items": 193161,
+      "n_late": 109696,
+      "share_late": 0.5678993171499422,
+      "n_undecided": 16525,
+      "term_days": 60
+    },
+    {
+      "n_items": 186195,
+      "n_late": 43325,
+      "share_late": 0.23268616235666909,
+      "n_undecided": 23491,
+      "term_days": 90
+    }
+  ],
+  "completion": [
+    {
+      "month": "2018-01",
+      "n_items": 18205,
+      "n_cleared": 16967,
+      "share_cleared": 0.9319967042021423
+    },
+    {
+      "month": "2018-02",
+      "n_items": 18349,
+      "n_cleared": 17346,
+      "share_cleared": 0.9453376205787781
+    },
+    {
+      "month": "2018-03",
+      "n_items": 21900,
+      "n_cleared": 20342,
+      "share_cleared": 0.9288584474885845
+    },
+    {
+      "month": "2018-04",
+      "n_items": 19744,
+      "n_cleared": 18644,
+      "share_cleared": 0.9442868719611021
+    },
+    {
+      "month": "2018-05",
+      "n_items": 20045,
+      "n_cleared": 18926,
+      "share_cleared": 0.9441756048889998
+    },
+    {
+      "month": "2018-06",
+      "n_items": 19659,
+      "n_cleared": 18594,
+      "share_cleared": 0.9458263390813368
+    },
+    {
+      "month": "2018-07",
+      "n_items": 18681,
+      "n_cleared": 17242,
+      "share_cleared": 0.9229698624270649
+    },
+    {
+      "month": "2018-08",
+      "n_items": 18039,
+      "n_cleared": 16192,
+      "share_cleared": 0.8976107323022341
+    },
+    {
+      "month": "2018-09",
+      "n_items": 15826,
+      "n_cleared": 12237,
+      "share_cleared": 0.7732212814356123
+    },
+    {
+      "month": "2018-10",
+      "n_items": 19473,
+      "n_cleared": 10857,
+      "share_cleared": 0.5575412109074103
+    },
+    {
+      "month": "2018-11",
+      "n_items": 18595,
+      "n_cleared": 5523,
+      "share_cleared": 0.297015326700726
+    },
+    {
+      "month": "2018-12",
+      "n_items": 12234,
+      "n_cleared": 634,
+      "share_cleared": 0.051822788948831126
+    },
+    {
+      "month": "2019-01",
+      "n_items": 62,
+      "n_cleared": 0,
+      "share_cleared": 0.0
+    }
+  ]
+}
