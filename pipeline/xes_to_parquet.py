@@ -17,7 +17,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from lxml import etree
 
-PIECE = 32 << 20
+PIECE = 16 << 20
 TRACE = b"<trace>"
 LOCAL_ZONE = "Europe/Amsterdam"
 
@@ -113,8 +113,8 @@ def convert(path: Path, out: Path, workers: int | None = None, piece: int = PIEC
         shutil.rmtree(out)
     out.mkdir(parents=True)
     bounds = piece_bounds(path, piece)
-    # Leave room for the rest of the computer, and cap memory at a few hundred MB per process.
-    workers = workers or max(1, min(4, (os.cpu_count() or 2) // 2))
+    # Leave room for the rest of the computer, and keep memory low; more is an option.
+    workers = workers or max(1, min(2, (os.cpu_count() or 2) // 2))
     n = len(bounds)
     if workers == 1 or n == 1:
         counts = [convert_piece(path, a, b, i, out) for i, (a, b) in enumerate(bounds)]
