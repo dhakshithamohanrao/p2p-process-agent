@@ -105,7 +105,7 @@ Nothing is deleted. Each metric says which flagged items it leaves out.
   {f["items"]:,} items.
 
 See [decision 001](decisions/001-what-the-data-cannot-answer.md) for the questions this data cannot answer.
-"""  # noqa: E501
+"""
 
 
 def bottleneck_report(p: dict, models: list[dict]) -> str:
@@ -270,7 +270,7 @@ from finishing.
 - Whether the long wait before clearing is agreed with the vendors. Only payment terms could settle it.
 - How much a payment block really adds: the interval runs from under one day to about a week.
 - What happens to approvals, which the log hardly records.
-"""  # noqa: E501
+"""
 
 
 def main() -> None:

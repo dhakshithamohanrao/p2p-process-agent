@@ -47,7 +47,7 @@ class Result:
 def _sql(name: str) -> str:
     scope = (SQL / "scope.sql").read_text(encoding="utf-8")
     body = (SQL / f"{name}.sql").read_text(encoding="utf-8")
-    return f"WITH scope AS (\n{scope}\n)\nSELECT * FROM (\n{body}\n)"  # noqa: S608
+    return f"WITH scope AS (\n{scope}\n)\nSELECT * FROM (\n{body}\n)"
 
 
 def _rows(

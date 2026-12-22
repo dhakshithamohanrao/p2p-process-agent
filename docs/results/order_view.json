@@ -1,0 +1,97 @@
+{
+  "n_orders": 76349,
+  "n_items": 251734,
+  "share_orders_with_several_items": 0.3699982972926954,
+  "largest_order": 429,
+  "shares": [
+    {
+      "name": "payment_block",
+      "share_items": 0.22219485647548604,
+      "share_orders": 0.2184180539365283,
+      "share_orders_with_one_item": 0.175010395010395
+    },
+    {
+      "name": "price_or_quantity_change",
+      "share_items": 0.10522615141379392,
+      "share_orders": 0.18377450916187507,
+      "share_orders_with_one_item": 0.1264864864864865
+    },
+    {
+      "name": "cancelled",
+      "share_items": 0.06786528637371193,
+      "share_orders": 0.11024374909952979,
+      "share_orders_with_one_item": 0.07592515592515592
+    }
+  ],
+  "steps": [
+    {
+      "activity": "Record Goods Receipt",
+      "n_events": 314097,
+      "n_actions": 149836
+    },
+    {
+      "activity": "Create Purchase Order Item",
+      "n_events": 251734,
+      "n_actions": 80245
+    },
+    {
+      "activity": "Record Invoice Receipt",
+      "n_events": 228760,
+      "n_actions": 104911
+    },
+    {
+      "activity": "Vendor creates invoice",
+      "n_events": 219919,
+      "n_actions": 82696
+    },
+    {
+      "activity": "Clear Invoice",
+      "n_events": 194393,
+      "n_actions": 63416
+    },
+    {
+      "activity": "Record Service Entry Sheet",
+      "n_events": 164975,
+      "n_actions": 27544
+    },
+    {
+      "activity": "Remove Payment Block",
+      "n_events": 57136,
+      "n_actions": 19578
+    },
+    {
+      "activity": "Create Purchase Requisition Item",
+      "n_events": 46592,
+      "n_actions": 20933
+    },
+    {
+      "activity": "Receive Order Confirmation",
+      "n_events": 32065,
+      "n_actions": 14303
+    },
+    {
+      "activity": "Change Quantity",
+      "n_events": 21449,
+      "n_actions": 17447
+    }
+  ],
+  "file": {
+    "events": 615637,
+    "item_links": 1415168,
+    "items": 251734,
+    "orders": 76349,
+    "vendors": 1975
+  },
+  "published": {
+    "source": "https://doi.org/10.4121/46a7e15b-10c7-4ab2-988d-ee67d8ea515a.v1",
+    "events": 1595923,
+    "items_named_in_events": 251734,
+    "objects": {
+      "PO": 76349,
+      "POItem": 251734,
+      "Resource": 627,
+      "Vendor": 1975
+    },
+    "same_events_per_step": true
+  }
+}

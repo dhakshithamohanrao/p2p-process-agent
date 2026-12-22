@@ -15,7 +15,7 @@ from api.app import PORT
 def main() -> int:
     port = os.environ.get("PORT", "8501")
     host = os.environ.get("P2P_HOST", "127.0.0.1")
-    service = subprocess.Popen([sys.executable, "-m", "api.app"])  # noqa: S603
+    service = subprocess.Popen([sys.executable, "-m", "api.app"])
     pages = None
     try:
         for _ in range(120):

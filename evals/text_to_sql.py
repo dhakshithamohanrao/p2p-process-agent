@@ -79,7 +79,7 @@ async def answer(brain, db, question: str) -> dict:
         queries.append(step.sql)
         try:
             shown = json.dumps(safe_sql.run(db, step.sql), default=str, ensure_ascii=False)[:6_000]
-        except (safe_sql.UnsafeQuery, Exception) as error:  # noqa: B014  any error goes back
+        except (safe_sql.UnsafeQuery, Exception) as error:
             shown = f"The query failed: {str(error)[:500]}"
         messages += [HumanMessage(f"You ran:\n{step.sql}\n\nResult:\n{shown}")]
     return {"status": "failed", "text": "", "calls": queries}

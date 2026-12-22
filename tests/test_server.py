@@ -74,6 +74,7 @@ def test_the_warning_list(served):
     assert latest["values"]["monday"] == "2018-11-05"
     assert len(latest["values"]["warnings"]) == 2
     model, _ = call(server, "early_warning", monday="2018-10-29", method="model")
+    assert latest["values"]["share_right_in_test"] == pytest.approx(0.54, abs=0.01)
     assert "not a probability" in " ".join(model["assumptions"])
     result, text = call(server, "early_warning", monday="2018-10-30")
     assert result is None and "2018-10-29 to 2018-11-05" in text
@@ -85,6 +86,7 @@ def test_the_warning_list(served):
         ("key_figures", {"figure": "assumed_lateness"}, "choose term_days"),
         ("waiting_time", {"start": "invoice", "end": "receipt"}, "cannot measure"),
         ("waiting_time", {"start": "invoice", "end": "clearing", "spend_area": "X"}, "unknown"),
+        ("key_figures", {"figure": "order_view", "category": "2way"}, "no filters"),
         ("trace_item", {"id": "9999"}, "no item"),
         ("run_sql", {"sql": "SELECT nothing FROM items"}, "nothing"),
     ],
@@ -105,6 +107,7 @@ def test_the_other_tools_answer(served):
         ("top_variants", {"top": 2}),
         ("check_rules", {}),
         ("what_if", {"change": "both"}),
+        ("key_figures", {"figure": "order_view"}),
     ]:
         result, text = call(server, tool, **arguments)
         assert result is not None, text

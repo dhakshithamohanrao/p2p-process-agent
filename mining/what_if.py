@@ -20,7 +20,6 @@ from pathlib import Path
 import duckdb
 import numpy as np
 import pandas as pd
-import simpy
 
 from pipeline.build import DATABASE, LIMITS
 
@@ -99,6 +98,8 @@ def match(items: pd.DataFrame, donors: pd.DataFrame, rng: np.random.Generator) -
 
 def simulate(payable: np.ndarray, run: np.ndarray, second_run: bool) -> np.ndarray:
     """Clearing times. Payment runs are events, and each run clears everything that is payable."""
+    import simpy  # only the simulation needs it, not the app that shows its results
+
     env = simpy.Environment()
     cleared = np.empty(len(payable))
     minutes = np.round(run * 24).astype(int) % 168  # runs at the same hour share one event

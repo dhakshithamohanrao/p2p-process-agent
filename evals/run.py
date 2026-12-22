@@ -17,6 +17,7 @@ import time
 import warnings
 from pathlib import Path
 
+from evals.extra import FILE as EXTRA
 from evals.questions import FILE
 from evals.scoring import score
 
@@ -35,6 +36,8 @@ def read(path: Path) -> list[dict]:
 def pick(split: str, fixed: Path = FIXED) -> list[dict]:
     if split == "closed" and not fixed.exists():
         raise PermissionError(f"the closed set stays closed until {fixed.name} exists")
+    if split == "extra":
+        return read(EXTRA)
     return [row for row in read(FILE) if row["split"] == split]
 
 
@@ -94,7 +97,9 @@ async def run(system: str, rows: list[dict], repeats: int, brain, target: Path, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--system", choices=SYSTEMS, required=True)
-    parser.add_argument("--split", choices=("development", "closed"), default="development")
+    parser.add_argument(
+        "--split", choices=("development", "closed", "extra"), default="development"
+    )
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--limit", type=int, help="only the first questions, to try things out")
     args = parser.parse_args()

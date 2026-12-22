@@ -27,12 +27,15 @@ from mcp_server import safe_sql
 from mcp_server.store import Store
 from metrics import library as lib
 from metrics.library import Category, End, Factor, Filters, Start
+from mining.order_view import two_views
 from mining.rules import check_rules as run_rules
 from mining.what_if import RESULTS as WHAT_IF
 from pipeline.build import DATABASE, LIMITS
 
 STORE = DATABASE.with_name("agent.sqlite")
 MAX_TRACE = 60
+TEST = Path(__file__).resolve().parents[1] / "docs" / "results" / "early_warning.json"
+TESTED = {"rule": "closest deadline", "model": "LightGBM"}
 WARNING_NOTES = {
     "rule": "Closest deadline first. In the final test 27 of 50 warnings were right on average",
     "model": "Experimental LightGBM list. In the final test about 32 of 50 warnings were "
@@ -223,7 +226,7 @@ def make_server(
     def key_figures(
         figure: Annotated[
             str,
-            Field(pattern="^(assumed_lateness|completion|rework|automation_share|clearing_weekday)$"),
+            Field(pattern="^(assumed_lateness|completion|rework|automation_share|clearing_weekday|order_view)$"),
         ],
         term_days: Annotated[
             int | None,
@@ -233,13 +236,23 @@ def make_server(
         month_from: Month = None, month_to: Month = None,
     ) -> ToolResult:  # fmt: skip
         """One of: assumed_lateness (needs term_days), completion (share cleared by month),
-        rework, automation_share, clearing_weekday (1 is Monday)."""
+        rework, automation_share, clearing_weekday (1 is Monday), order_view (counts orders instead of
+        items, for the whole log, without filters)."""
         chosen = filters(category, spend_area, vendor, month_from, month_to)
         cursor = db.cursor()
         if figure == "assumed_lateness":
             if term_days is None:
                 raise ValueError("the log has no payment terms: choose term_days and state it")
             result = lib.assumed_lateness(cursor, term_days, chosen)
+        elif figure == "order_view":
+            if any((category, spend_area, vendor, month_from, month_to)):
+                raise ValueError("order_view covers the whole log and takes no filters")
+            result = lib.Result(
+                "order_view",
+                two_views(cursor),
+                {},
+                ["An order counts if at least one of its items is affected"],
+            )
         else:
             result = getattr(lib, figure)(cursor, filters=chosen)
         return keep_metric("fig", "key_figures", result, figure=figure, term_days=term_days)
@@ -323,6 +336,7 @@ def make_server(
         if not warnings_file.exists():
             raise ValueError("there are no warning lists yet: run python -m early_warning.run")
         lists = {row["monday"]: row for row in json.loads(warnings_file.read_text("utf-8"))}
+        tested = json.loads(TEST.read_text(encoding="utf-8"))["against_best_rule"][TESTED[method]]
         chosen = lists.get(monday or max(lists))
         if chosen is None:
             raise ValueError(
@@ -337,6 +351,7 @@ def make_server(
                 "values": {
                     "monday": chosen["monday"],
                     "n_open": chosen["n_open"],
+                    "share_right_in_test": tested["right_of_50"] / 50,
                     "warnings": chosen[method][:top],
                 },
                 "filters": {"monday": chosen["monday"], "method": method},

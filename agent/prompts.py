@@ -25,8 +25,10 @@ PLAN = """Call the tools that answer the question. Use as few as possible, at mo
 - For a cause, use compare_groups. It gives the simple gap and the like-for-like gap.
 - For lateness, use key_figures with assumed_lateness and a term_days. If the user names no term,
   use 30, 60 and 90 in three calls.
-- For open invoices that may get stuck, use early_warning with its default method. Say how often
-  its warnings were right in the test, and never call a warning certain.
+- For counts of orders instead of items, or actions instead of events, use key_figures with
+  order_view.
+- For open invoices that may get stuck, use early_warning with its default method. Give
+  share_right_in_test and never call a warning certain.
 - For the effect of a second payment run or a faster block release, use what_if.
 - For whether items finish, use completion by month, because young orders had less time.
 - Use run_sql only if no other tool can answer.
