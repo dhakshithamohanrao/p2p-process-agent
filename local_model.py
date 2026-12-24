@@ -1,7 +1,7 @@
 """Run a free language model on this computer, for `python serve.py --local`.
 
 It needs Ollama (https://ollama.com). The model runs on the processor and is read from disk, because
-a graphics card would reserve 4 to 5 GB of ordinary memory for it on Windows. Here it is about 2 GB.
+a graphics card would reserve 4 to 5 GB of ordinary memory for it on Windows. Here it is about 3 GB.
 Everything is stored in this project's folder, under .cache/ollama.
 """
 
@@ -24,11 +24,14 @@ SCRATCH = ROOT / ".cache" / "tmp"
 HOST = "127.0.0.1:11435"  # not Ollama's usual port, so a server that already runs stays untouched
 BASE = "qwen3.5:4b"
 NAME = "qwen3.5-4b-text"
-NEEDED_GB = 5  # the model takes about 2, the rest is for everything else on the computer
+NEEDED_GB = 5  # the model takes about 3, the rest is for everything else on the computer
 SETTINGS = {
     "OLLAMA_MODELS": str(MODELS), "OLLAMA_HOST": HOST, "OLLAMA_NUM_PARALLEL": "1",
     "OLLAMA_MAX_LOADED_MODELS": "1", "OLLAMA_FLASH_ATTENTION": "1",
-    "OLLAMA_KV_CACHE_TYPE": "q8_0", "TMP": str(SCRATCH), "TEMP": str(SCRATCH),
+    "OLLAMA_KV_CACHE_TYPE": "q8_0",
+    # Without these two, old prompts stay in memory and it grows by up to 8 GB.
+    "LLAMA_ARG_CACHE_RAM": "0", "LLAMA_ARG_CTX_CHECKPOINTS": "4",
+    "TMP": str(SCRATCH), "TEMP": str(SCRATCH),
 }  # fmt: skip
 
 

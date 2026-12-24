@@ -60,11 +60,17 @@ def look_up(values: Any, path: str) -> Any:
     return current
 
 
+# The longest real name in the log has 38 characters. A longer text may be a planted instruction.
+LONGEST_NAME = 40
+WITHHELD = {"en": "[long text, not shown]", "de": "[langer Text, nicht angezeigt]"}
+
+
 def show(value: Any, path: str, language: str = "en") -> str:
     """Format by the field's name: shares as percent, days with one decimal, counts in thousands."""
     field = path.rsplit(".", 1)[-1]
     if isinstance(value, bool) or not isinstance(value, int | float):
-        return str(value)
+        text = str(value)
+        return text if len(text) <= LONGEST_NAME else WITHHELD[language]
     if field.startswith("share"):
         percent = 100 * value
         text = f"{percent:.1f}%" if abs(percent) < 10 else f"{percent:.0f}%"

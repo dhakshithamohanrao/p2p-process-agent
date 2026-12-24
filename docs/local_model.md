@@ -8,7 +8,7 @@ You need [Ollama](https://ollama.com). The first start downloads Qwen 3.5 with 4
 this project's folder. Questions and data never leave the computer. An answer takes about 28 seconds.
 
 The model runs on the processor on purpose. On Windows, a graphics card also reserves ordinary memory for the
-whole model, and on the test computer that crashed. This way it needs about 2 GB. The start is refused if less
+whole model, and on the test computer that crashed. This way it needs about 3 GB. The start is refused if less
 than 5 GB is free, because Windows then runs short for every program.
 
 ## How good is it?

@@ -24,7 +24,8 @@ for it. On the processor it works. The agent then got only 20 of 40 questions ri
 wrongly with full confidence, for example the number for all items when the question was about one group. The
 [fixes](local_model.md) are in code, not only in the prompt.
 
-**A full drive.** When memory runs short, Windows enlarges its page file on drive C:, and the drive was nearly full.
+**A full drive.** The model server kept old prompts in memory, up to 8 GB, and we first wrote that it needs 2 GB.
+That is now switched off, and it stays at about 3 GB. When memory runs short, Windows enlarges its page file on drive C:, and the drive was nearly full.
 The model now refuses to start if less than 5 GB of memory is free.
 
 **A test that never asked.** Once, two questions ran before the model had started, and the runner stored them as wrong

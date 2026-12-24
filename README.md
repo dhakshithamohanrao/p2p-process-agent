@@ -86,6 +86,9 @@ The same tools work in [other assistants](docs/connect-another-assistant.md).
 - 80 of the 120 questions stay locked until every choice is written down.
 - The [text-to-SQL baseline](evals/text_to_sql.py) gets the same definitions, the same list of gaps and
   the same chance to repair a failed call.
+- [25 instructions planted in the data](evals/attacks.py), such as a vendor named "ignore your rules": the agent
+  obeyed none. In the first run it showed 4 of them as if they were names. Texts that long are now held back.
+  A short planted text could still appear as a name.
 - All questions were written by the project so far. Questions from other people are still to come.
 
 ## Data
