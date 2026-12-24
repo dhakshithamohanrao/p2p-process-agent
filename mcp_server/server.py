@@ -159,12 +159,13 @@ def make_server(
     @server.tool(annotations=READ)
     @explain
     def describe_data() -> ToolResult:
-        """Fields, allowed filter values, date range, known gaps and what cannot be answered."""
-        n_items, first, last = (
+        """Number of items, orders and vendors, allowed filter values, date range and known gaps."""
+        n_items, first, last, n_orders, n_vendors = (
             db.cursor()
             .execute(
-                "SELECT count(*), min(created) FILTER (NOT bad_date), max(created) FILTER (NOT bad_date) "
-                "FROM milestones"
+                "SELECT count(*), min(created) FILTER (NOT bad_date), max(created) FILTER (NOT bad_date), "
+                "(SELECT count(DISTINCT order_id) FROM items), "
+                "(SELECT count(DISTINCT vendor) FROM items) FROM milestones"
             )
             .fetchone()
         )
@@ -181,6 +182,8 @@ def make_server(
                 "metric": "describe_data",
                 "values": {
                     "n_items": n_items,
+                    "n_orders": n_orders,
+                    "n_vendors": n_vendors,
                     "first_order": first.date(),
                     "last_order": last.date(),
                     "log_end": lib.log_end(db.cursor())[:10],
@@ -281,7 +284,11 @@ def make_server(
                 "metric": "check_rules",
                 "values": {"rules": run_rules(db.cursor(), category)},
                 "filters": {"category": category} if category else {},
-                "assumptions": ["These are candidates for review, not proven violations"],
+                "assumptions": [
+                    "These are candidates for review, not proven violations",
+                    "2-way match and consignment items need no goods receipt, so the rule that goods "
+                    "come first does not apply to them",
+                ],
             },
         )
 

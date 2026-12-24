@@ -15,6 +15,10 @@ from pydantic import BaseModel
 
 Answer = TypeVar("Answer", bound=BaseModel)
 
+# Ollama's own context is short, and it cuts longer prompts without an error. The tool descriptions
+# and results need more. Thinking is off, because it multiplies the time on a small computer.
+LOCAL = {"num_ctx": 16_384, "num_predict": 1_500, "seed": 1, "reasoning": False}
+
 
 class Brain(Protocol):
     name: str
@@ -28,14 +32,18 @@ class Brain(Protocol):
 
 
 class ChatBrain:
-    """Any chat model that LangChain knows, set by P2P_MODEL, such as `ollama:qwen3.5:9b`."""
+    """Any chat model that LangChain knows, set by P2P_MODEL, such as `ollama:qwen3.5-4b-text`."""
 
     def __init__(self, name: str | None = None, **options: Any) -> None:
         from langchain.chat_models import init_chat_model
 
         self.name = name or os.environ.get("P2P_MODEL", "")
         if not self.name:
-            raise RuntimeError("set P2P_MODEL, for example ollama:qwen3.5:9b. See .env.example")
+            raise RuntimeError(
+                "set P2P_MODEL, for example ollama:qwen3.5-4b-text. See .env.example"
+            )
+        if self.name.startswith("ollama:"):
+            options = LOCAL | options
         self.model = init_chat_model(self.name, temperature=0, **options)
         self.tokens = 0
 

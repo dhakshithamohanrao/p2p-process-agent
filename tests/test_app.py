@@ -258,10 +258,11 @@ def test_an_empty_database_is_explained(tmp_path):
         client._check(response)
 
 
-def test_quality_page_claims_no_score(pages):
+def test_quality_page_says_that_the_score_is_not_final(pages):
     pages.switch_page("app_pages/quality.py").run()
     assert not pages.exception
-    assert "No language model has answered the 120" in pages.info[0].value
+    assert "too friendly" in pages.info[0].value
+    assert "Wrong but sounds right" in pages.table[0].value.columns
 
 
 def test_pages_explain_a_stopped_service(monkeypatch):

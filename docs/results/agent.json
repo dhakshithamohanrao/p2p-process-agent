@@ -1,0 +1,71 @@
+{
+  "model": "Qwen 3.5, 4 billion parameters, on this computer's processor",
+  "split": "development",
+  "runs": {
+    "first try": {
+      "n_questions": 40,
+      "n_correct": 20,
+      "share_correct": 0.5,
+      "low": 0.35,
+      "high": 0.65,
+      "by_kind": {
+        "direct": [
+          6,
+          17
+        ],
+        "assumption": [
+          5,
+          7
+        ],
+        "trap": [
+          1,
+          8
+        ],
+        "unanswerable": [
+          8,
+          8
+        ]
+      },
+      "n_confidently_wrong": 4,
+      "median_seconds": 24.45,
+      "mistakes": {
+        "wrong refusal": 9,
+        "no answer": 7,
+        "wrong number": 2,
+        "missing assumption": 1,
+        "did not say that the rule does not apply": 1
+      }
+    },
+    "after the fixes": {
+      "n_questions": 40,
+      "n_correct": 32,
+      "share_correct": 0.8,
+      "low": 0.675,
+      "high": 0.925,
+      "by_kind": {
+        "direct": [
+          15,
+          17
+        ],
+        "assumption": [
+          7,
+          7
+        ],
+        "trap": [
+          3,
+          8
+        ],
+        "unanswerable": [
+          7,
+          8
+        ]
+      },
+      "n_confidently_wrong": 0,
+      "median_seconds": 27.79,
+      "mistakes": {
+        "no answer": 6,
+        "wrong refusal": 2
+      }
+    }
+  }
+}

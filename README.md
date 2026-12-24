@@ -3,9 +3,9 @@
 An AI agent that explains why a purchasing process is slow, proves its answer with data, and asks a
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
-> **Status:** the analysis, the tools, the app, the early warning and the simulation work and are tested. No
-> language model has answered the [120 test questions](evals/questions.py) yet, so there is **no score for the
-> agent's answers**. The app is not online yet, and the comparison with a private model is still to come.
+> **Status:** everything runs on one computer, for free. The agent has a first score with a small free model, but
+> on questions that were also used to improve it. The [80 closed questions](evals/questions.py) will give the fair
+> score. The app is not online yet.
 
 ![The app answers a question about payment blocks](docs/images/app.jpg)
 
@@ -19,7 +19,7 @@ person before it acts. Built by **Dhakshitha Mohan Rao**.
 | Would a second weekly payment run help? | Hardly: **1.6 to 1.7 days** of about 45, in a [simulation](docs/what_if.md) checked on later months. |
 | Can we warn about stuck invoices? | Partly: a simple rule is right for **27.2 of 50** warnings a week, a random list for 13.5. LightGBM reached 32.5, [not a clear win](docs/model_card.md). |
 | Is rework rare? | It depends on what you count: 10.5% of the items, but [18.4% of the orders](docs/order_view.md). |
-| How good are the agent's answers? | **Not measured yet.** |
+| How good are the agent's answers? | With a small free model, **32 of 40** development questions are right and no wrong answer looked right. This is [too friendly](docs/local_model.md): the fair test is still to come. |
 
 What follows from this is in the [proposal](docs/proposal_en.md) ([auf Deutsch](docs/proposal_de.md)). Mistakes and dead
 ends are in [What did not work](docs/what_did_not_work.md).
@@ -59,7 +59,8 @@ commands repeat every number in this README.
 uv run python serve.py
 ```
 
-It has six pages: Ask, Process map, Early warning, What if, Proposals and Quality. Without a language model, five
+It has six pages: Ask, Process map, Early warning, What if, Proposals and Quality. Add `--local` to ask your own questions with a
+[free model on your computer](docs/local_model.md). Without a language model, five
 prepared examples work: their wording is written by hand, and the tools fill in every number. See
 [how to run it in a container or on Azure](docs/deploy.md).
 

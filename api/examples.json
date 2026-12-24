@@ -171,7 +171,7 @@
    {
     "step": "answer",
     "reply": {
-     "text": "Clearing happens mostly on one day: {{$0.days.4.share_events}} of all clearings are booked on a Thursday. An invoice that just misses that day usually waits for the next run. Payment blocks matter less: their like-for-like gap is {{$1.like_for_like_gap}} days, from {{$1.low}} to {{$1.high}}, against a simple gap of {{$1.simple_gap}} days.",
+     "text": "Clearing happens mostly on one day: {{$0.days.4.share_events}} of all clearings are booked on a Thursday. An invoice that just misses that day usually waits for the next run. Payment blocks matter less, and their effect is uncertain: the like-for-like gap is {{$1.like_for_like_gap}} days, from {{$1.low}} to {{$1.high}}, against a simple gap of {{$1.simple_gap}} days.",
      "confidence": "medium"
     }
    },

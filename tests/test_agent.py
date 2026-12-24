@@ -11,8 +11,18 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from agent.brain import RecordedBrain
+from agent.complete import COMPARED, TERM, WEAK, YOUNG, complete, supported
+from agent.coverage import named_in, with_filters
 from agent.graph import MAX_CALLS, build, find_problems
-from agent.references import UnknownReference, fill, look_up, loose_numbers, show
+from agent.references import (
+    UnknownReference,
+    fill,
+    look_up,
+    loose_numbers,
+    offer,
+    show,
+    tie_numbers,
+)
 from mcp_server.server import make_server
 from mcp_server.store import Store
 
@@ -237,7 +247,7 @@ def test_lateness_needs_its_term_and_euros_are_blocked():
     late = "{{fig-000002.share_late}} are late."
     assert "term_days" in find_problems(late, "late?", "lateness", RESULTS)[0]
     assert find_problems(late + " Term: {{fig-000002.term_days}}.", "?", "lateness", RESULTS) == []
-    assert "euros" in find_problems(late + " That costs euros.", "?", "fact", RESULTS)[0]
+    assert "euros" in " ".join(find_problems(late + " That costs euros.", "?", "fact", RESULTS))
 
 
 def test_values_are_formatted_by_their_field():
@@ -297,3 +307,175 @@ def test_env_file_never_overrides_what_is_set(tmp_path, monkeypatch):
 
     assert (os.environ["P2P_B"], os.environ["P2P_C"]) == ("set", "file")
     assert "P2P_A" not in os.environ and "P2P_D" not in os.environ
+
+
+def replan(*calls):
+    return ("replan", plan(*calls)[1])
+
+
+def test_code_sets_the_filter_that_the_question_names(ask):
+    state, _, _ = ask(
+        "How long do vendorID_0001 invoices wait?",
+        scope(),
+        plan(WAIT),
+        draft("They wait {{$0.n_items}}."),
+    )
+    assert state["evidence"][0]["filters"] == {"vendor": "vendorID_0001"}
+
+
+def test_a_dropped_month_is_sent_back_and_then_blocked(ask):
+    state, brain, _ = ask(
+        "How long do invoices from May 2018 wait?",
+        scope(),
+        plan(WAIT),
+        replan(WAIT),
+        draft("They wait {{$0.median_days}} days."),
+        draft("They still wait {{$0.median_days}} days."),
+    )
+    assert "month 2018-05" in brain.seen[2][1]
+    assert state["status"] == "failed" and "10.0" not in state["answer"]
+
+
+def test_a_spend_area_is_not_a_category():
+    named = named_in("Rework of Logistics items?", ["Logistics"])
+    fixed = with_filters({"category": "Logistics"}, {"category", "spend_area"}, named)
+    assert fixed == {"spend_area": "Logistics"}
+    two = named_in("Compare 2-way and consignment items", [])
+    assert with_filters({}, {"category"}, two) == {}
+
+
+def test_another_tool_is_tried_once_if_the_results_do_not_fit(ask):
+    unfit = ("answer", {"text": "Not in the results.", "confidence": "low", "can_answer": False})
+    state, _, _ = ask(
+        "How long do invoices wait?",
+        scope(),
+        plan(("describe_data", {})),
+        unfit,
+        replan(WAIT),
+        draft("They wait {{$1.median_days}} days."),
+    )
+    assert state["answer"] == "They wait 10.0 days."
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("Rework of Logistics items?", {"Logistics"}),
+        ("How good are our sales?", set()),
+        ("Wie lange warten 2-Wege-Positionen aus dem Dezember 2018?", {"2way", "2018-12"}),
+        ("What may vendorID_0136 do in May 2018?", {"vendorID_0136", "2018-05"}),
+        ("Is the list of 29 October 2018 right?", {"2018-10"}),
+    ],
+)
+def test_what_a_question_names(question, expected):
+    assert set(named_in(question, ["Logistics", "Sales", "Others"])) == expected
+
+
+def compared(verdict):
+    values = {"simple_gap": 9.0, "like_for_like_gap": 3.0, "low": 0.5, "high": 6.0}
+    return {
+        "gap-3fa1c2": {
+            "tool": "compare_groups", "values": values | {"verdict": verdict}, "arguments": {},
+            "filters": {}, "assumptions": [], "verified": True,
+        }
+    }  # fmt: skip
+
+
+GAPS = " ".join(
+    f"{{{{gap-3fa1c2.{field}}}}}" for field in ("simple_gap", "like_for_like_gap", "low", "high")
+)
+
+
+@pytest.mark.parametrize(
+    ("words", "verdict", "good"),
+    [
+        ("Blocks cause delays:", "uncertain", False),
+        ("The effect is uncertain:", "uncertain", True),
+        ("Der Effekt ist unsicher:", "no clear effect", True),
+        ("Blocks go with delays:", "strong", True),
+    ],
+)
+def test_an_uncertain_result_must_be_called_uncertain(words, verdict, good):
+    found = find_problems(f"{words} {GAPS}", "Do they?", "cause", compared(verdict))
+    assert (found == []) is good
+
+
+def test_code_adds_the_range_and_the_verdict():
+    text = complete("Longer by {{wait-3fa1c2.simple_gap}} days.", compared("uncertain"), "en")
+    shown, _ = fill(text, compared("uncertain"))
+    assert "3.0 days, with an interval from 0.5 to 6.0 days" in shown and "uncertain" in shown
+    assert find_problems(text, "Do they?", "cause", compared("uncertain")) == []
+
+
+def test_code_adds_the_term_and_the_note_on_young_orders():
+    late = {"fig-3fa1c2": {"metric": "assumed_lateness", "values": {"n_late": 4, "term_days": 30}}}
+    assert "{{fig-3fa1c2.term_days}} Tagen" in complete("{{fig-3fa1c2.n_late}}", late, "de")
+    months = {"fig-3fa1c2": {"metric": "completion", "values": {"months": []}}}
+    path = "{{fig-3fa1c2.months.2018-%s.share_cleared}}"
+    assert "less time" in complete(path % "11", months, "en")
+    assert "less time" not in complete(path % "03", months, "en")
+
+
+def test_an_added_sentence_never_hides_an_invented_number():
+    text = complete("Longer by 43 days, {{gap-3fa1c2.low}}.", compared("strong"), "en")
+    assert "43" in " ".join(find_problems(text, "Do they?", "cause", compared("strong")))
+
+
+def test_a_difference_is_not_called_a_cause():
+    base = compared("uncertain")
+    bad = find_problems(f"Blocks cause delays, uncertain. {GAPS}", "?", "cause", base)
+    good = find_problems(f"It is not proven that blocks cause delays. {GAPS}", "?", "cause", base)
+    assert "not a cause" in bad[0] and good == []
+
+
+def test_only_the_sentences_with_evidence_are_kept(ask):
+    text = "They wait {{$0.median_days}} days. At most 77 days. Term: {{$0.term_days}}."
+    state, _, _ = ask("How long?", scope(), plan(WAIT), draft(text), draft(text))
+    assert state["answer"] == "They wait 10.0 days."
+    assert supported("Only 77 days.", "How long?", {}) == ""
+
+
+def test_every_offered_reference_works():
+    values = {
+        "n": 3, "none": None, "months": [{"month": "2018-03", "share": 0.5}, {"month": "2018-04"}],
+        "rows": [{"rule": "a", "n": 1}, {"rule": "a", "n": 2}],
+    }  # fmt: skip
+    results = {"fig-3fa1c2": {
+        "values": values, "tool": "t", "arguments": {}, "filters": {}, "assumptions": [],
+        "verified": True,
+    }}  # fmt: skip
+    listed = offer(results).splitlines()
+    assert "{{fig-3fa1c2.months.2018-03.share}} shows: 50%" in listed
+    for line in listed:
+        reference, shown = line.split(" shows: ")
+        assert fill(reference, results)[0] == shown
+
+
+@pytest.mark.parametrize(
+    ("typed", "tied"),
+    [
+        ("13% have rework.", "{{fig-3fa1c2.share_rework}} have rework."),
+        ("It is 14498 of 90,000.", "It is {{fig-3fa1c2.n_items}} of 90,000."),
+        ("It is 14,498.", "It is {{fig-3fa1c2.n_items}}."),
+        ("It is 12%, or 3.", "It is 12%, or 3."),  # a wrong share and a short number stay loose
+        ("It is 555.", "It is 555."),  # two fields show it, so nobody knows which one is meant
+        ("Within 500 days.", "Within 500 days."),  # the user's own number
+    ],
+)
+def test_a_typed_number_counts_only_if_it_is_one_displayed_value(typed, tied):
+    values = {
+        "share_rework": 0.1329, "n_items": 14498, "n_few": 3, "a": 555, "b": 555, "limit": 500,
+    }  # fmt: skip
+    results = {"fig-3fa1c2": {"values": values}}
+    assert tie_numbers(typed, "Within 500 days?", results) == tied
+
+
+def test_german_numbers_are_tied_too():
+    results = {"fig-3fa1c2": {"values": {"n_items": 14498, "share_late": 0.041}}}
+    text = tie_numbers("Es sind 14.498 oder 4,1 %.", "?", results, "de")
+    assert text == "Es sind {{fig-3fa1c2.n_items}} oder {{fig-3fa1c2.share_late}}."
+
+
+def test_the_added_sentences_pass_our_own_number_check():
+    texts = [t for part in (COMPARED, TERM, YOUNG, *WEAK.values()) for t in part.values()]
+    assert all(loose_numbers(text, "") == [] for text in texts)

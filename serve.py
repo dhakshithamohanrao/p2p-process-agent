@@ -1,4 +1,8 @@
-"""Start the service and the pages together, and stop both if one of them ends."""
+"""Start the service and the pages together, and stop both if one of them ends.
+
+python serve.py             use the model named in .env, or only the prepared examples
+python serve.py --local     use a free model on this computer, see local_model.py
+"""
 
 from __future__ import annotations
 
@@ -15,6 +19,12 @@ from api.app import PORT
 def main() -> int:
     port = os.environ.get("PORT", "8501")
     host = os.environ.get("P2P_HOST", "127.0.0.1")
+    model = None
+    if "--local" in sys.argv[1:]:
+        import local_model
+
+        model, settings = local_model.start()
+        os.environ.update(settings)
     service = subprocess.Popen([sys.executable, "-m", "api.app"])
     pages = None
     try:
@@ -36,7 +46,7 @@ def main() -> int:
     except KeyboardInterrupt:
         return 0
     finally:
-        for process in (pages, service):
+        for process in (pages, service, model):
             if process and process.poll() is None:
                 process.terminate()
 

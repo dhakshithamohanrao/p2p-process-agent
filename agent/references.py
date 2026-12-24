@@ -15,7 +15,7 @@ ANY_BRACES = re.compile(r"\{\{.*?\}\}|\{\{|\}\}", re.DOTALL)
 NUMBER = re.compile(r"\d+(?:[.,:/-]\d+)*")
 # Digits that are names, not measurements.
 NAMES = re.compile(
-    r"\b[23]-(?:way|Wege)\b|\b90th percentile\b|\b90\. Perzentil\b|\b95\s?%(?=[\s-]*"
+    r"\b[23]-(?:way|Wege)\b|\bp90\b|\b90th percentile\b|\b90\. Perzentil\b|\b95\s?%(?=[\s-]*"
     r"(?:confidence |Konfidenz)?interval)|\bBPI Challenge 2019\b",
     re.IGNORECASE,
 )
@@ -75,6 +75,66 @@ def show(value: Any, path: str, language: str = "en") -> str:
     if language == "de":
         text = text.translate(str.maketrans(",.", ".,")).replace("%", " %")
     return text
+
+
+def every_reference(results: dict[str, dict], language: str = "en") -> list[tuple[str, str]]:
+    """All (reference, shown value) pairs of the results."""
+    found: list[tuple[str, str]] = []
+    for name, result in results.items():
+
+        def walk(value: Any, path: str) -> None:
+            if isinstance(value, dict):
+                for key, inner in value.items():
+                    walk(inner, f"{path}.{key}" if path else str(key))
+            elif isinstance(value, list):
+                for index, inner in enumerate(value):
+                    label = index
+                    if isinstance(inner, dict):
+                        named = [str(inner[k]) for k in LABELS if inner.get(k) is not None]
+                        same = [r for r in value if any(str(r.get(k)) in named[:1] for k in LABELS)]
+                        label = named[0] if named and len(same) == 1 else index
+                    walk(inner, f"{path}.{label}")
+            elif value is not None and "}" not in path and "{" not in path:
+                found.append((f"{{{{{name}.{path}}}}}", show(value, path, language)))  # noqa: B023
+
+        walk(result["values"], "")
+    return found
+
+
+def offer(results: dict[str, dict], language: str = "en", most: int = 120) -> str:
+    """The list for the model: what it may write, and what the reader will see."""
+    lines = []
+    for reference, shown in every_reference(results, language):
+        unit = " days" if "days}}" in reference.rsplit(".", 1)[-1] else ""
+        lines.append(f"{reference}{unit} shows: {shown}{unit}")
+    if len(lines) > most:
+        lines = [*lines[:most], f"... {len(lines) - most} more, in the results above"]
+    return "\n".join(lines)
+
+
+def tie_numbers(draft: str, question: str, results: dict[str, dict], language: str = "en") -> str:
+    """Replace a typed number by its reference, if it is exactly one of the displayed values.
+
+    Short numbers such as 3 fit too often by chance, so they stay typed and are rejected.
+    """
+    by_value: dict[str, list[str]] = {}
+    for reference, shown in every_reference(results, language):
+        # Models also write 14498 for 14,498.
+        for text in {shown, re.sub(r"(?<=\d)[.,](?=\d{3}(?:\D|$))", "", shown)}:
+            by_value.setdefault(text.replace(" ", ""), []).append(reference)
+    allowed = set(NUMBER.findall(question))
+
+    def tie(match: re.Match) -> str:
+        text = match.group().replace(" ", "").replace("\u00a0", "")
+        long = "%" in text or len(re.sub(r"\D", "", text)) >= 3
+        fits = by_value.get(text, [])
+        if long and len(fits) == 1 and match.group() not in allowed:
+            return fits[0]
+        return match.group()
+
+    parts = re.split(r"(\{\{.*?\}\})", draft)
+    typed = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?:\s?%)?(?![\w%])")
+    return "".join(p if p.startswith("{{") else typed.sub(tie, p) for p in parts)
 
 
 def fill(draft: str, results: dict[str, dict], language: str = "en") -> tuple[str, list[Evidence]]:

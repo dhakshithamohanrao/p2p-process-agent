@@ -25,15 +25,38 @@ def load():
 
 warning, kinds = load()
 st.subheader("The agent's answers")
-st.info(
-    f"No language model has answered the {sum(kinds.values())} test questions yet, so there is no "
-    "score. This page will not show one before the test has run.",
-    title="Not measured yet",
-)
-st.table(
-    pd.DataFrame({"Kind": [KINDS[k] for k in kinds], "Questions": list(kinds.values())}),
-    hide_index=True, alt="The 120 test questions by kind",
-)  # fmt: skip
+answers = RESULTS / "agent.json"
+if answers.exists():
+    found = json.loads(answers.read_text(encoding="utf-8"))
+    n = next(iter(found["runs"].values()))["n_questions"]
+    st.info(
+        f"These are the {n} development questions, which were also used to improve the agent. The "
+        f"score is therefore too friendly. The other {sum(kinds.values()) - n} questions are still "
+        "closed and will give the fair score.",
+        title="Not the final test",
+    )
+    st.table(
+        pd.DataFrame(
+            [
+                {
+                    "System": name,
+                    "Right": f"{run['n_correct']} of {run['n_questions']}",
+                    **{KINDS[k].split(",")[0]: f"{a} of {b}" for k, (a, b) in run["by_kind"].items()},
+                    "Wrong but sounds right": run["n_confidently_wrong"],
+                    "Seconds per answer": round(run["median_seconds"]),
+                }
+                for name, run in found["runs"].items()
+            ]
+        ),
+        hide_index=True, alt="Right answers by system and kind of question",
+    )  # fmt: skip
+    st.caption(f"Model: {found['model']}.")
+else:
+    st.info(
+        f"No language model has answered the {sum(kinds.values())} test questions yet, so there is "
+        "no score. This page will not show one before the test has run.",
+        title="Not measured yet",
+    )
 
 st.subheader("Early warning")
 rows = warning["against_best_rule"]

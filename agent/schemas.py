@@ -4,12 +4,26 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+Gap = Literal[
+    "nothing", "due_dates", "payment", "approvers", "euro_savings", "invoice_matching", "people",
+    "outside", "",
+]  # fmt: skip
 
 
 class Scope(BaseModel):
     """Can the data answer this question?"""
 
+    # The reasoning comes before the decision, because small models decide first and justify later.
+    model_config = ConfigDict(json_schema_extra={"required": [
+        "needs", "missing", "language", "answerable", "kind", "reason", "closest_question",
+    ]})  # fmt: skip
+
+    needs: str = Field(default="", description="What the question asks for, in a few words")
+    missing: Gap = Field(
+        default="", description="The one listed gap that the question itself asks for, or nothing"
+    )
     language: Literal["en", "de"] = Field(description="Language of the question")
     answerable: bool
     kind: Literal["fact", "cause", "lateness", "proposal"] = Field(

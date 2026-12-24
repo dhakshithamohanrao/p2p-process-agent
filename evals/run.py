@@ -45,7 +45,10 @@ async def ask_agent(graph, question: str, thread: str) -> dict:
     config = {"configurable": {"thread_id": thread}}
     state = await graph.ainvoke({"question": question}, config)
     calls = [f"{call['name']} {json.dumps(call['args'])}" for call in state.get("plan", [])]
-    return {"status": state["status"], "text": state["answer"], "calls": calls}
+    problems = [] if state["status"] == "answered" else state.get("problems", [])
+    return {
+        "status": state["status"], "text": state["answer"], "calls": calls, "problems": problems,
+    }  # fmt: skip
 
 
 async def run(system: str, rows: list[dict], repeats: int, brain, target: Path, server=None,

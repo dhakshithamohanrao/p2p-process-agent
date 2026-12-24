@@ -1,0 +1,44 @@
+# The free model on your own computer
+
+```
+uv run python serve.py --local
+```
+
+You need [Ollama](https://ollama.com). The first start downloads Qwen 3.5 with 4 billion parameters (3.3 GB) into
+this project's folder. Questions and data never leave the computer. An answer takes about 28 seconds.
+
+The model runs on the processor on purpose. On Windows, a graphics card also reserves ordinary memory for the
+whole model, and on the test computer that crashed. This way it needs about 2 GB. The start is refused if less
+than 5 GB is free, because Windows then runs short for every program.
+
+## How good is it?
+
+On the 40 development questions, with the same model in both rows:
+
+| | Right | Direct | Assumption | Trick | Cannot be answered | Wrong but sounds right |
+|---|---:|---:|---:|---:|---:|---:|
+| First full run | **20 of 40** | 6 of 17 | 5 of 7 | 1 of 8 | 8 of 8 | 4 |
+| After the fixes, 24 December 2026 | **32 of 40** | 15 of 17 | 7 of 7 | 3 of 8 | 7 of 8 | 0 |
+
+**This score is too friendly**, because the same 40 questions showed what to fix. With so few questions the true
+value is also uncertain: the 95% interval for the last version is 68% to 92%. The 80 closed questions are
+still unopened.
+
+A right score means that the right number or refusal is there. It does not mean that every sentence is good: some
+answers are clumsy, and in one the model mixed up two studies.
+
+## What made the difference
+
+The first version answered four questions wrongly with full confidence. A better prompt helped, but these rules
+in code did more. They work for every model:
+
+- **Filters:** if a question names one vendor, group or spend area, code sets that filter. If a named month is
+  missing, the plan goes back. An answer for all items can no longer pass as an answer for one group.
+- **Caveats:** code adds the like-for-like range, the verdict, the assumed payment term, and the note that recent orders
+  had less time.
+- **No claims of cause:** a comparison may show a difference. A sentence that says "cause" is sent back.
+- **Numbers:** the model sees the exact list of references. If it types a number itself, the number counts only if it
+  is exactly one displayed value of the results. Then it gets that evidence. All others are rejected.
+- **One bad sentence:** on the last try, code keeps the sentences that have evidence and drops the others.
+
+It is still weak at trick questions: 3 of 8 are right. When it fails, it says that it has no answer.

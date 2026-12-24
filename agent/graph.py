@@ -17,7 +17,9 @@ from langgraph.types import interrupt
 
 from agent import prompts
 from agent.brain import Brain
-from agent.references import UnknownReference, fill, loose_numbers
+from agent.complete import CAREFUL, complete, supported
+from agent.coverage import left_out, named_in, with_filters
+from agent.references import UnknownReference, fill, loose_numbers, offer, tie_numbers
 from agent.schemas import Draft, ProposalDraft, Scope
 from mcp_server.store import Store
 
@@ -45,6 +47,8 @@ UNVERIFIED = {
 class State(TypedDict, total=False):
     question: str
     scope: dict
+    named: dict[str, str]
+    replanned: bool
     plan: list[dict]
     results: dict[str, dict]
     errors: list[str]
@@ -59,10 +63,20 @@ class State(TypedDict, total=False):
     proposal: dict
 
 
-def find_problems(draft: str, question: str, kind: str, results: dict[str, dict]) -> list[str]:
+# "Blocks cause delays" is a claim. "It is not proven that blocks cause delays" is not.
+CLAIM = re.compile(
+    r"^(?!.*\b(?:not?|whether|if|nicht|kein\w*|ob)\b).*\b(?:causes?|caused|verursach\w*)\b",
+    re.IGNORECASE,
+)
+TERM_GIVEN = re.compile(r"\b\d{1,3}[- ]?(?:days?\b|Tage|tägig)", re.IGNORECASE)
+
+
+def find_problems(
+    draft: str, question: str, kind: str, results: dict[str, dict], named: dict | None = None
+) -> list[str]:
     """Everything that is wrong with a draft. An empty list means every claim has evidence."""
     try:
-        _, evidence = fill(draft, results)
+        text, evidence = fill(draft, results)
     except UnknownReference as error:
         return [f"Unknown reference: {error}."]
     problems = []
@@ -70,6 +84,9 @@ def find_problems(draft: str, question: str, kind: str, results: dict[str, dict]
         problems.append(f"These numbers have no reference: {', '.join(loose)}.")
     if not evidence:
         problems.append("The answer refers to no result.")
+    used = [(item.reference, item.arguments, item.filters) for item in evidence]
+    if evidence and (gone := left_out(named or {}, used)):
+        problems.append(f"The numbers are not for what the question names: {', '.join(gone)}.")
     fields = {item.reference.rsplit(".", 1)[-1] for item in evidence}
     if kind == "cause":
         compared = [r for r in results.values() if r["tool"] == "compare_groups"]
@@ -80,9 +97,20 @@ def find_problems(draft: str, question: str, kind: str, results: dict[str, dict]
             problems.append(
                 f"An answer about a cause must also show: {', '.join(sorted(missing))}."
             )
+    if any(item.tool == "compare_groups" for item in evidence) and CLAIM.search(text):
+        problems.append("The comparison shows a difference, not a cause. Do not write 'cause'.")
+    shown = {item.reference.split(".", 1)[0] for item in evidence}
+    weak = {
+        r["values"]["verdict"]
+        for name, r in results.items()
+        if name in shown and r["values"].get("verdict") in ("uncertain", "no clear effect")
+    }
+    if weak and not CAREFUL.search(text):
+        problems.append(f"The verdict is {' and '.join(sorted(weak))}. Say so in the answer.")
     if any(item.tool == "what_if" for item in evidence) and not {"from_days", "to_days"} <= fields:
         problems.append("A simulated change needs its range: from_days and to_days.")
-    if kind == "lateness" and "term_days" not in fields:
+    assumed = any(item.reference.endswith(("share_late", "n_late")) for item in evidence)
+    if (kind == "lateness" or assumed) and "term_days" not in fields:
         problems.append("Name the assumed payment term with a reference to term_days.")
     if re.search(r"(€|\beuros?\b|\bEUR\b)", draft, re.IGNORECASE):
         problems.append("Money values are disguised, so euros must not appear.")
@@ -104,6 +132,10 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
         human = "\n\n".join([f"Question: {state['question']}", *extra])
         return [SystemMessage(f"{prompts.BASE}\n\n{prompt}"), HumanMessage(human)]
 
+    def set_filters(step: dict, state: State) -> dict:
+        accepted = set(by_name[step["name"]].args) if step["name"] in by_name else set()
+        return with_filters(step["args"], accepted, state["named"])
+
     async def call(name: str, args: dict) -> tuple[dict | None, str]:
         if name not in by_name or name in HIDDEN_TOOLS:
             return None, f"there is no tool {name!r}"
@@ -116,11 +148,19 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
 
     async def scope(state: State) -> State:
         about, _ = await call("describe_data", {})
-        listed = "\n".join(f"- {text}" for text in about["values"]["cannot_answer"].values())
+        gaps = about["values"]["cannot_answer"]
+        listed = "\n".join(f"- {name}: {text}" for name, text in gaps.items())
         prompt = prompts.SCOPE.format(cannot_answer=listed)
         found = await brain.ask("scope", Scope, ask(prompt, state))
-        update: State = {"scope": found.model_dump(), "attempts": 0, "results": {}, "errors": []}
-        if checks and not found.answerable:
+        named = named_in(state["question"], about["values"]["spend_areas"]) if checks else {}
+        update: State = {
+            "scope": found.model_dump(), "named": named, "replanned": False,
+            "attempts": 0, "results": {}, "errors": [],
+        }  # fmt: skip
+        # "Not answerable, but nothing is missing" contradicts itself. Later steps can still refuse.
+        # If the user states a payment term, missing due dates are no reason to refuse.
+        term = found.missing == "due_dates" and TERM_GIVEN.search(state["question"])
+        if checks and not found.answerable and found.missing != "nothing" and not term:
             text = " ".join(part for part in (found.reason, found.closest_question) if part)
             update |= {
                 "status": "refused", "answer": text, "evidence": [], "assumptions": [],
@@ -131,7 +171,27 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
     async def plan(state: State) -> State:
         prompt = prompts.PLAN.format(max_calls=MAX_CALLS)
         calls = await brain.choose("plan", offered, ask(prompt, state))
+        if checks:
+            calls = [step | {"args": set_filters(step, state)} for step in calls]
+        # describe_data takes no filters: it lists the groups themselves.
+        plain = [step for step in calls if step["name"] != "describe_data"]
+        if plain and (gone := left_out(state["named"], plain)):
+            note = f"Your calls {json.dumps(calls)} left out: {', '.join(gone)}. Send them again."
+            again = await brain.choose("replan", offered, ask(prompt, state, note))
+            calls = [step | {"args": set_filters(step, state)} for step in again] or calls
         return {"plan": calls[:MAX_CALLS]}
+
+    async def plan_again(state: State) -> State:
+        """The results did not fit the question. One more try with other tools."""
+        used = json.dumps(state["plan"], ensure_ascii=False)
+        note = (
+            f"These calls did not answer the question: {used}. {state['draft']['text']}\n"
+            "Choose a different tool."
+        )
+        prompt = prompts.PLAN.format(max_calls=2)
+        calls = await brain.choose("replan", offered, ask(prompt, state, note))
+        calls = [step | {"args": set_filters(step, state)} for step in calls]
+        return {"plan": calls[:2], "replanned": True, "attempts": 0, "problems": []}
 
     async def run(state: State) -> State:
         results, errors, left = {}, [], MAX_CALLS
@@ -151,21 +211,30 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
                 errors.append(error)
             else:
                 results[result["result_id"]] = result
-        return {"results": results, "errors": errors}
+        return {"results": state["results"] | results, "errors": state["errors"] + errors}
 
     async def write(state: State) -> State:
         language = state["scope"]["language"]
         if not state["results"]:
             return {"draft": {"text": "", "confidence": "low", "can_answer": True}, "attempts": 2}
-        extra = [f"Results:\n{_data(list(state['results'].values()))}"]
+        extra = [
+            f"Results:\n{_data(list(state['results'].values()))}",
+            f"The only references you may write:\n{offer(state['results'], language)}",
+        ]
         if state.get("problems"):
             extra.append(
                 f"Your last draft was rejected: {' '.join(state['problems'])}\n"
                 f"Draft: {state['draft']['text']}"
             )
-        prompt = prompts.ANSWER.format(language=prompts.LANGUAGE[language])
+        used = {result["tool"] for result in state["results"].values()}
+        about = {result.get("metric") for result in state["results"].values()}
+        prompt = prompts.answer(prompts.LANGUAGE[language], used | about)
         draft = await brain.ask("answer", Draft, ask(prompt, state, *extra))
-        return {"draft": draft.model_dump(), "attempts": state["attempts"] + 1}
+        written = draft.model_dump()
+        if checks and draft.can_answer:
+            tied = tie_numbers(draft.text, state["question"], state["results"], language)
+            written["text"] = complete(tied, state["results"], language)
+        return {"draft": written, "attempts": state["attempts"] + 1}
 
     async def check(state: State) -> State:
         if not state["results"]:
@@ -178,7 +247,21 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
             # A refusal needs no evidence, but it must not contain an invented number either.
             loose = loose_numbers(text, state["question"])
             return {"problems": [f"No reference: {', '.join(loose)}."] if loose else []}
-        return {"problems": find_problems(text, state["question"], kind, state["results"])}
+
+        def wrong(draft: str) -> list[str]:
+            return find_problems(draft, state["question"], kind, state["results"], state["named"])
+
+        problems = wrong(text)
+        if problems and state["attempts"] >= 2:
+            # The last try: keep the sentences that have evidence, if they are enough alone.
+            kept = complete(
+                supported(text, state["question"], state["results"]),
+                state["results"],
+                state["scope"]["language"],
+            )
+            if not wrong(kept):
+                return {"problems": [], "draft": state["draft"] | {"text": kept}}
+        return {"problems": problems}
 
     async def answer(state: State) -> State:
         language, results = state["scope"]["language"], state["results"]
@@ -244,16 +327,22 @@ def build(brain: Brain, tools: list, store: Store, checkpointer=None, checks: bo
         return {"proposal": final | {"status": "saved", "proposal_id": number}}
 
     graph = StateGraph(State)
-    for node in (scope, plan, run, write, check, answer, propose, approve):
+    for node in (scope, plan, plan_again, run, write, check, answer, propose, approve):
         graph.add_node(node.__name__, node)
     graph.add_edge(START, "scope")
     graph.add_conditional_edges("scope", lambda s: END if s.get("status") == "refused" else "plan")
     graph.add_edge("plan", "run")
     graph.add_edge("run", "write")
     graph.add_edge("write", "check")
-    graph.add_conditional_edges(
-        "check", lambda s: "write" if s["problems"] and s["attempts"] < 2 else "answer"
-    )
+    graph.add_edge("plan_again", "run")
+
+    def after_check(state: State) -> str:
+        unfit = state["results"] and not state["draft"]["can_answer"]
+        if checks and unfit and not state["replanned"]:
+            return "plan_again"
+        return "write" if state["problems"] and state["attempts"] < 2 else "answer"
+
+    graph.add_conditional_edges("check", after_check)
     graph.add_conditional_edges(
         "answer",
         lambda s: (

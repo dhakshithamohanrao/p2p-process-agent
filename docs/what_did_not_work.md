@@ -19,12 +19,23 @@ test gave 32.1 and then 32.7. Every choice between equal values is now fixed, an
 **The popular fix.** A second payment run sounds like the obvious answer to "75% are cleared on a Thursday".
 The [simulation](what_if.md) says it saves less than two days of about 45.
 
+**The first free model.** Loading it on the graphics card crashed, because Windows also reserved ordinary memory
+for it. On the processor it works. The agent then got only 20 of 40 questions right and answered four
+wrongly with full confidence, for example the number for all items when the question was about one group. The
+[fixes](local_model.md) are in code, not only in the prompt.
+
+**A full drive.** When memory runs short, Windows enlarges its page file on drive C:, and the drive was nearly full.
+The model now refuses to start if less than 5 GB of memory is free.
+
+**A check that blocked its own sentence.** Code adds a note about recent orders. The note contained a year, and
+the check against invented numbers rejected the whole answer because of it.
+
 **A container that did not start.** The app loaded the simulation library, which the container does not have.
 All tests on the development computer passed. Only the check that starts the container found it.
 
 ## Not done yet
 
-- No language model has answered the 120 test questions. Until then, nobody knows how good the agent is.
+- The 80 closed test questions are still unopened, so there is no fair score for the agent yet.
 - Every question was written by the project. Questions from other people are missing.
 - The app runs in a container but is not online. Its Azure files are checked, but never used.
 - The comparison with a private model on an own server is missing.
