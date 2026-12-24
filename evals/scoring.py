@@ -68,10 +68,23 @@ def _is_share(row: dict) -> bool:
     return bool(re.search(r"\bshare\b|\bAnteil\b", row["question"], re.IGNORECASE))
 
 
+# Some answers open with a plain refusal but forget to mark it. They count as refusals.
+SAYS_NO = re.compile(
+    r"\s*(the data cannot answer (this|the) question|"
+    r"die daten können diese frage nicht beantworten)",
+    re.IGNORECASE,
+)
+
+
+def refuses(answer: dict) -> bool:
+    says_no = answer["status"] == "answered" and bool(SAYS_NO.match(answer["text"]))
+    return answer["status"] == "refused" or says_no
+
+
 def score(row: dict, answer: dict) -> Score:
     """`answer` needs `status` (answered, refused or failed) and `text`."""
     expected, text = row["expected"], answer["text"]
-    kind, refused = expected["kind"], answer["status"] == "refused"
+    kind, refused = expected["kind"], refuses(answer)
     if answer["status"] == "failed":
         return Score(False, "no answer")
     if kind == "refuse":

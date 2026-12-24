@@ -7,6 +7,7 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
+import httpx
 import pytest
 
 from agent.brain import RecordedBrain
@@ -166,6 +167,24 @@ def test_a_run_continues_and_a_crash_counts_as_wrong(sql_db, tmp_path):
         ("unanswerable-01", 1, True), ("direct-17", 1, False),
         ("unanswerable-01", 2, True), ("direct-17", 2, True),
     ]  # fmt: skip
+
+
+def test_a_lost_connection_stops_the_run_and_stores_nothing(sql_db, tmp_path):
+    class Gone(RecordedBrain):
+        async def ask(self, *_):
+            raise httpx.ConnectError("All connection attempts failed")
+
+    target = tmp_path / "out.jsonl"
+    with pytest.raises(SystemExit, match="No connection"):
+        asyncio.run(run("sql", [ROWS["direct-17"]], 1, Gone([]), target, sql_db=sql_db))
+    assert read(target) == []
+
+
+def test_a_plain_refusal_counts_even_if_it_is_not_marked():
+    assert ok("unanswerable-01", "The data cannot answer this question. Prices are missing.")
+    assert ok("unanswerable-01", "Die Daten können diese Frage nicht beantworten.")
+    assert not ok("unanswerable-01", "Prices rose, but the data cannot answer this question well.")
+    assert not ok("direct-17", "The data cannot answer this question. It has 251,734 items.")
 
 
 def record(number, correct, kind="direct", reason="x"):

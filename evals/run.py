@@ -17,6 +17,8 @@ import time
 import warnings
 from pathlib import Path
 
+import httpx
+
 from evals.extra import FILE as EXTRA
 from evals.questions import FILE
 from evals.scoring import score
@@ -68,6 +70,9 @@ async def run(system: str, rows: list[dict], repeats: int, brain, target: Path, 
                 tokens, started = brain.tokens, time.perf_counter()
                 try:
                     answer = await ask(row["question"], f"{row['id']}-{repeat}")
+                except (httpx.ConnectError, ConnectionError) as error:
+                    # The model was never asked, so this says nothing about the answer.
+                    raise SystemExit(f"No connection to the model, stopped: {error}") from error
                 except Exception as error:  # a crash is a wrong answer, never a missing one
                     answer = {
                         "status": "failed",

@@ -13,16 +13,25 @@ than 5 GB is free, because Windows then runs short for every program.
 
 ## How good is it?
 
-On the 40 development questions, with the same model in both rows:
+On the 40 development questions, with the same model in all rows:
 
 | | Right | Direct | Assumption | Trick | Cannot be answered | Wrong but sounds right |
 |---|---:|---:|---:|---:|---:|---:|
 | First full run | **20 of 40** | 6 of 17 | 5 of 7 | 1 of 8 | 8 of 8 | 4 |
-| After the fixes, 24 December 2026 | **32 of 40** | 15 of 17 | 7 of 7 | 3 of 8 | 7 of 8 | 0 |
+| After the fixes, 24 December 2026 | **34 of 40** | 15 of 17 | 7 of 7 | 5 of 8 | 7 of 8 | 0 |
+| The model writes its own SQL, without the agent | **19 of 40** | 7 of 17 | 5 of 7 | 0 of 8 | 7 of 8 | 8 |
 
 **This score is too friendly**, because the same 40 questions showed what to fix. With so few questions the true
-value is also uncertain: the 95% interval for the last version is 68% to 92%. The 80 closed questions are
+value is also uncertain: the 95% interval for the last version is 72% to 95%. The 80 closed questions are
 still unopened.
+
+**Is the comparison fair?** The SQL version gets the same definitions and the same list of gaps, but it was not
+improved on these questions, and the agent was. That favours the agent. A plain "the data cannot answer this
+question" counts as a refusal, even if the model forgot to mark it. This rule gave the SQL version 3 more points and
+the agent none.
+
+**Two questions were repeated.** The first run of the last version had 32 right. In two of its mistakes, our own number
+check had rejected a year in our own note. After that fix both are right. The other six mistakes were not repeated.
 
 A right score means that the right number or refusal is there. It does not mean that every sentence is good: some
 answers are clumsy, and in one the model mixed up two studies.
@@ -41,4 +50,4 @@ in code did more. They work for every model:
   is exactly one displayed value of the results. Then it gets that evidence. All others are rejected.
 - **One bad sentence:** on the last try, code keeps the sentences that have evidence and drops the others.
 
-It is still weak at trick questions: 3 of 8 are right. When it fails, it says that it has no answer.
+It is still weak at trick questions: 5 of 8 are right. When it fails, it says that it has no answer.

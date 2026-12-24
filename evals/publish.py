@@ -10,6 +10,7 @@ from collections import Counter
 
 from evals.report import interval, per_question
 from evals.run import RESULTS, ROOT, read
+from evals.scoring import refuses
 
 TARGET = ROOT / "docs" / "results" / "agent.json"
 MODEL = "ollama-qwen3.5-4b-text"
@@ -34,7 +35,9 @@ def summarise(records: list[dict]) -> dict:
         "share_correct": share, "low": low, "high": high,
         "by_kind": kinds,
         # The dangerous kind of mistake: a wrong answer that looks like a right one.
-        "n_confidently_wrong": sum(r["status"] == "answered" and not r["correct"] for r in records),
+        "n_confidently_wrong": sum(
+            r["status"] == "answered" and not refuses(r) and not r["correct"] for r in records
+        ),
         "median_seconds": sorted(r["seconds"] for r in records)[len(records) // 2],
         "mistakes": dict(Counter(r["reason"] for r in records if not r["correct"]).most_common()),
     }  # fmt: skip

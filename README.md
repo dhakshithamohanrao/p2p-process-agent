@@ -19,7 +19,7 @@ person before it acts. Built by **Dhakshitha Mohan Rao**.
 | Would a second weekly payment run help? | Hardly: **1.6 to 1.7 days** of about 45, in a [simulation](docs/what_if.md) checked on later months. |
 | Can we warn about stuck invoices? | Partly: a simple rule is right for **27.2 of 50** warnings a week, a random list for 13.5. LightGBM reached 32.5, [not a clear win](docs/model_card.md). |
 | Is rework rare? | It depends on what you count: 10.5% of the items, but [18.4% of the orders](docs/order_view.md). |
-| How good are the agent's answers? | With a small free model, **32 of 40** development questions are right and no wrong answer looked right. This is [too friendly](docs/local_model.md): the fair test is still to come. |
+| How good are the agent's answers? | With a small free model, **34 of 40** development questions are right and no wrong answer looked right. The same model writing its own SQL gets 19, with 8 convincing mistakes. This is [too friendly](docs/local_model.md): the fair test is still to come. |
 
 What follows from this is in the [proposal](docs/proposal_en.md) ([auf Deutsch](docs/proposal_de.md)). Mistakes and dead
 ends are in [What did not work](docs/what_did_not_work.md).

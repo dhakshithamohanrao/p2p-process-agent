@@ -17,6 +17,9 @@ from api.app import PORT
 
 
 def main() -> int:
+    if unknown := [word for word in sys.argv[1:] if word != "--local"]:
+        print(__doc__)
+        return 0 if unknown == ["--help"] else 2
     port = os.environ.get("PORT", "8501")
     host = os.environ.get("P2P_HOST", "127.0.0.1")
     model = None

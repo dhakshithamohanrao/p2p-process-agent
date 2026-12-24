@@ -27,6 +27,9 @@ wrongly with full confidence, for example the number for all items when the ques
 **A full drive.** When memory runs short, Windows enlarges its page file on drive C:, and the drive was nearly full.
 The model now refuses to start if less than 5 GB of memory is free.
 
+**A test that never asked.** Once, two questions ran before the model had started, and the runner stored them as wrong
+answers. Those two rows were thrown away. A lost connection now stops the run and stores nothing.
+
 **A check that blocked its own sentence.** Code adds a note about recent orders. The note contained a year, and
 the check against invented numbers rejected the whole answer because of it.
 
