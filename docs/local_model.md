@@ -5,7 +5,7 @@ uv run python serve.py --local
 ```
 
 You need [Ollama](https://ollama.com). The first start downloads Qwen 3.5 with 4 billion parameters (3.3 GB) into
-this project's folder. Questions and data never leave the computer. An answer takes about 28 seconds.
+this project's folder. Questions and data never leave the computer. An answer takes about half a minute.
 
 The model runs on the processor on purpose. On Windows, a graphics card also reserves ordinary memory for the
 whole model, and on the test computer that crashed. This way it needs about 3 GB. The start is refused if less
@@ -18,11 +18,11 @@ On the 40 development questions, with the same model in all rows:
 | | Right | Direct | Assumption | Trick | Cannot be answered | Wrong but sounds right |
 |---|---:|---:|---:|---:|---:|---:|
 | First full run | **20 of 40** | 6 of 17 | 5 of 7 | 1 of 8 | 8 of 8 | 4 |
-| After the fixes, 24 December 2026 | **34 of 40** | 15 of 17 | 7 of 7 | 5 of 8 | 7 of 8 | 0 |
+| After the fixes, 25 December 2026 | **33 of 40** | 14 of 17 | 7 of 7 | 5 of 8 | 7 of 8 | 1 |
 | The model writes its own SQL, without the agent | **19 of 40** | 7 of 17 | 5 of 7 | 0 of 8 | 7 of 8 | 8 |
 
 **This score is too friendly**, because the same 40 questions showed what to fix. With so few questions the true
-value is also uncertain: the 95% interval for the last version is 72% to 95%. The 80 closed questions are
+value is also uncertain: the 95% interval for the last version is 70% to 92%. The 80 closed questions are
 still unopened.
 
 **Is the comparison fair?** The SQL version gets the same definitions and the same list of gaps, but it was not
@@ -30,8 +30,10 @@ improved on these questions, and the agent was. That favours the agent. A plain 
 question" counts as a refusal, even if the model forgot to mark it. This rule gave the SQL version 3 more points and
 the agent none.
 
-**Two questions were repeated.** The first run of the last version had 32 right. In two of its mistakes, our own number
-check had rejected a year in our own note. After that fix both are right. The other six mistakes were not repeated.
+**Runs differ a little.** This is one complete run with the final code. An earlier version of this page said 34 of 40 and
+no convincing mistake. In that run, two questions had been repeated after a fix. In the complete run, one answer failed
+the number check, and one compared the wrong period and still sounded right. Result IDs are random, and that is
+enough to change an answer. The fair test therefore asks everything three times.
 
 A right score means that the right number or refusal is there. It does not mean that every sentence is good: some
 answers are clumsy, and in one the model mixed up two studies.

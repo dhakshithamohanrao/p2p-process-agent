@@ -38,13 +38,13 @@
     },
     "after the fixes": {
       "n_questions": 40,
-      "n_correct": 34,
-      "share_correct": 0.85,
-      "low": 0.725,
-      "high": 0.95,
+      "n_correct": 33,
+      "share_correct": 0.825,
+      "low": 0.7,
+      "high": 0.925,
       "by_kind": {
         "direct": [
-          15,
+          14,
           17
         ],
         "assumption": [
@@ -60,11 +60,12 @@
           8
         ]
       },
-      "n_confidently_wrong": 0,
-      "median_seconds": 27.79,
+      "n_confidently_wrong": 1,
+      "median_seconds": 35.84,
       "mistakes": {
         "no answer": 4,
-        "wrong refusal": 2
+        "wrong refusal": 2,
+        "no like-for-like gap": 1
       }
     },
     "text-to-SQL": {
