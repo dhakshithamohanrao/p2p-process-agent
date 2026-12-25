@@ -52,4 +52,4 @@ in code did more. They work for every model:
   is exactly one displayed value of the results. Then it gets that evidence. All others are rejected.
 - **One bad sentence:** on the last try, code keeps the sentences that have evidence and drops the others.
 
-It is still weak at trick questions: 5 of 8 are right. When it fails, it says that it has no answer.
+It is still weak at trick questions: 5 of 8 are right. When it fails, it nearly always says that it has no answer.
