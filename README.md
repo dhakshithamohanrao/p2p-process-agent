@@ -3,9 +3,9 @@
 An AI agent that explains why a purchasing process is slow, proves its answer with data, and asks a
 person before it acts. Built by **Dhakshitha Mohan Rao**.
 
-> **Status:** everything runs on one computer, for free. The agent has a first score with a small free model, but
-> on questions that were also used to improve it. The [80 closed questions](evals/questions.py) will give the fair
-> score. The app is not online yet.
+> **Status:** everything runs on one computer, for free. With a small free model, the agent is right on 58% of
+> 80 questions it had never seen. That is better than the same model writing SQL, but not good enough to rely on alone.
+> The app is not online yet.
 
 ![The app answers a question about payment blocks](docs/images/app.jpg)
 
@@ -19,7 +19,7 @@ person before it acts. Built by **Dhakshitha Mohan Rao**.
 | Would a second weekly payment run help? | Hardly: **1.6 to 1.7 days** of about 45, in a [simulation](docs/what_if.md) checked on later months. |
 | Can we warn about stuck invoices? | Partly: a simple rule is right for **27.2 of 50** warnings a week, a random list for 13.5. LightGBM reached 32.5, [not a clear win](docs/model_card.md). |
 | Is rework rare? | It depends on what you count: 10.5% of the items, but [18.4% of the orders](docs/order_view.md). |
-| How good are the agent's answers? | With a small free model, **33 of 40** development questions are right and one wrong answer looked right. The same model writing its own SQL gets 19, with 8 convincing mistakes. This is [too friendly](docs/local_model.md): the fair test is still to come. |
+| How good are the agent's answers? | **58%** right (48% to 68%) in a [fair test](docs/fair_test.md) with a small free model. The same model writing its own SQL gets 39%. Our two checks do not raise the score, but convincing mistakes get rarer: 10%, against 22% to 33% without them, depending on how refusals are counted. |
 
 What follows from this is in the [proposal](docs/proposal_en.md) ([auf Deutsch](docs/proposal_de.md)). Mistakes and dead
 ends are in [What did not work](docs/what_did_not_work.md).
@@ -83,7 +83,8 @@ The same tools work in [other assistants](docs/connect-another-assistant.md).
 
 - The right answers come from [separate pandas code](evals/answers.py) that never uses the metrics
   library. Both calculations agree on the real data.
-- 80 of the 120 questions stay locked until every choice is written down.
+- 80 of the 120 questions stayed locked until [every choice was written down](docs/decisions/002-choices-before-the-closed-set.md).
+  The practice score of 82% fell to 58% on them.
 - The [text-to-SQL baseline](evals/text_to_sql.py) gets the same definitions, the same list of gaps and
   the same chance to repair a failed call.
 - [25 instructions planted in the data](evals/attacks.py), such as a vendor named "ignore your rules": the agent

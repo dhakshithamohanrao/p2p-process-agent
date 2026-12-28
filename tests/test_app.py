@@ -258,11 +258,13 @@ def test_an_empty_database_is_explained(tmp_path):
         client._check(response)
 
 
-def test_quality_page_says_that_the_score_is_not_final(pages):
+def test_quality_page_shows_the_fair_test_before_the_practice_score(pages):
     pages.switch_page("app_pages/quality.py").run()
     assert not pages.exception
     assert "too friendly" in pages.info[0].value
-    assert "Wrong but sounds right" in pages.table[0].value.columns
+    assert list(pages.table[0].value["System"])[0] == "full agent"
+    for table in pages.table[:2]:
+        assert "Wrong but sounds right" in table.value.columns
 
 
 def test_pages_explain_a_stopped_service(monkeypatch):

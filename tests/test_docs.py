@@ -40,7 +40,13 @@ def test_the_main_numbers_match():
     for change in ranges.values():
         for value in change.values():
             assert f"{value:.1f}" in english and f"{value:.1f}".replace(".", ",") in german
-    agent = stored("agent")["runs"]["after the fixes"]
-    assert f"**{agent['n_correct']} of {agent['n_questions']}** development" in readme
+    fair = stored("agent")["fair_test"]["systems"]
+    page = (ROOT / "docs" / "fair_test.md").read_text(encoding="utf-8")
+    for run in fair.values():
+        spread = f"({run['low']:.0%} to {run['high']:.0%})"
+        assert f"{run['share_correct']:.0%}" in page and spread in page
+        for right, asked in run["by_kind"].values():
+            assert f"{right / asked:.0%}" in page
+    assert f"**{fair['full agent']['share_correct']:.0%}** right" in readme
     for method in ("closest deadline", "LightGBM", "random"):
         assert f"{warning[method]['right_of_50']:.1f}" in readme

@@ -11,7 +11,7 @@ The model runs on the processor on purpose. On Windows, a graphics card also res
 whole model, and on the test computer that crashed. This way it needs about 3 GB. The start is refused if less
 than 5 GB is free, because Windows then runs short for every program.
 
-## How good is it?
+## How good is it in practice questions?
 
 On the 40 development questions, with the same model in all rows:
 
@@ -22,8 +22,8 @@ On the 40 development questions, with the same model in all rows:
 | The model writes its own SQL, without the agent | **19 of 40** | 7 of 17 | 5 of 7 | 0 of 8 | 7 of 8 | 8 |
 
 **This score is too friendly**, because the same 40 questions showed what to fix. With so few questions the true
-value is also uncertain: the 95% interval for the last version is 70% to 92%. The 80 closed questions are
-still unopened.
+value is also uncertain: the 95% interval for the last version is 70% to 92%. On 80
+new questions, the agent got **58%** right: see the [fair test](fair_test.md).
 
 **Is the comparison fair?** The SQL version gets the same definitions and the same list of gaps, but it was not
 improved on these questions, and the agent was. That favours the agent. A plain "the data cannot answer this
@@ -33,7 +33,7 @@ the agent none.
 **Runs differ a little.** This is one complete run with the final code. An earlier version of this page said 34 of 40 and
 no convincing mistake. In that run, two questions had been repeated after a fix. In the complete run, one answer failed
 the number check, and one compared the wrong period and still sounded right. Result IDs are random, and that is
-enough to change an answer. The fair test therefore asks everything three times.
+enough to change an answer. The fair test therefore asked everything three times.
 
 A right score means that the right number or refusal is there. It does not mean that every sentence is good: some
 answers are clumsy, and in one the model mixed up two studies.

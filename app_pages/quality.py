@@ -28,12 +28,39 @@ st.subheader("The agent's answers")
 answers = RESULTS / "agent.json"
 if answers.exists():
     found = json.loads(answers.read_text(encoding="utf-8"))
+    fair = found["fair_test"]["systems"]
+    agent, gain = fair["full agent"], found["fair_test"]["agent_minus"]["text-to-SQL"]
+    st.markdown(
+        f"**{agent['share_correct']:.0%} right** on {agent['n_questions']} questions the agent had "
+        f"never seen (95% interval {agent['low']:.0%} to {agent['high']:.0%}). That is "
+        f"{gain[0] * 100:.0f} points better than the same model writing its own SQL "
+        f"({gain[1] * 100:.0f} to {gain[2] * 100:.0f}). The checks do not raise the score, but "
+        "wrong answers that sound right get rarer."
+    )
+    st.table(
+        pd.DataFrame(
+            [
+                {
+                    "System": name,
+                    "Right": f"{run['share_correct']:.0%}",
+                    **{KINDS[k].split(",")[0]: f"{a / b:.0%}" for k, (a, b) in run["by_kind"].items()},
+                    "Wrong but sounds right": f"{run['n_confidently_wrong'] / run['n_answers']:.0%}",
+                    "Seconds per answer": round(run["median_seconds"]),
+                }
+                for name, run in fair.items()
+            ]
+        ),
+        hide_index=True, alt="Fair test: right answers by system and kind of question",
+    )  # fmt: skip
+    st.caption(
+        "The scoring rule was fixed before the test and turned out too strict for some refusals, "
+        "mostly without the checks. docs/fair_test.md shows the numbers for both ways of counting."
+    )
     n = next(iter(found["runs"].values()))["n_questions"]
     st.info(
-        f"These are the {n} development questions, which were also used to improve the agent. The "
-        f"score is therefore too friendly. The other {sum(kinds.values()) - n} questions are still "
-        "closed and will give the fair score.",
-        title="Not the final test",
+        f"The next table shows the {n} development questions, which were also used to improve the "
+        "agent. Its scores are therefore too friendly.",
+        title="Practice, not a test",
     )
     st.table(
         pd.DataFrame(

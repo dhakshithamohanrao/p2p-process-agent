@@ -102,5 +102,178 @@
         "did not say that the rule does not apply": 1
       }
     }
+  },
+  "fair_test": {
+    "systems": {
+      "full agent": {
+        "n_questions": 80,
+        "n_correct": 139,
+        "share_correct": 0.5791666666666667,
+        "low": 0.475,
+        "high": 0.6833333333333333,
+        "by_kind": {
+          "direct": [
+            58,
+            99
+          ],
+          "assumption": [
+            24,
+            39
+          ],
+          "trap": [
+            14,
+            51
+          ],
+          "unanswerable": [
+            43,
+            51
+          ]
+        },
+        "n_confidently_wrong": 23,
+        "median_seconds": 32.11,
+        "mistakes": {
+          "wrong refusal": 47,
+          "no answer": 31,
+          "wrong number": 11,
+          "no like-for-like gap": 10,
+          "should have refused": 2
+        },
+        "n_answers": 240,
+        "by_language": {
+          "en": [
+            95,
+            177
+          ],
+          "de": [
+            44,
+            63
+          ]
+        },
+        "refused_correctly": [
+          0.8431372549019607,
+          0.6666666666666666,
+          1.0
+        ],
+        "wrong_refusals": 0.24867724867724866
+      },
+      "tools without the checks": {
+        "n_questions": 80,
+        "n_correct": 134,
+        "share_correct": 0.5583333333333332,
+        "low": 0.4541666666666666,
+        "high": 0.6583333333333333,
+        "by_kind": {
+          "direct": [
+            71,
+            99
+          ],
+          "assumption": [
+            32,
+            39
+          ],
+          "trap": [
+            18,
+            51
+          ],
+          "unanswerable": [
+            13,
+            51
+          ]
+        },
+        "n_confidently_wrong": 80,
+        "median_seconds": 36.31,
+        "mistakes": {
+          "wrong number": 29,
+          "should have refused": 23,
+          "no like-for-like gap": 22,
+          "no answer": 21,
+          "wrong refusal": 5,
+          "missing assumption": 4,
+          "treated young orders as failures": 2
+        },
+        "n_answers": 240,
+        "by_language": {
+          "en": [
+            92,
+            177
+          ],
+          "de": [
+            42,
+            63
+          ]
+        },
+        "refused_correctly": [
+          0.2549019607843137,
+          0.0980392156862745,
+          0.4509803921568627
+        ],
+        "wrong_refusals": 0.026455026455026454
+      },
+      "text-to-SQL": {
+        "n_questions": 80,
+        "n_correct": 93,
+        "share_correct": 0.3875,
+        "low": 0.2875,
+        "high": 0.4958333333333333,
+        "by_kind": {
+          "direct": [
+            26,
+            99
+          ],
+          "assumption": [
+            16,
+            39
+          ],
+          "trap": [
+            4,
+            51
+          ],
+          "unanswerable": [
+            47,
+            51
+          ]
+        },
+        "n_confidently_wrong": 63,
+        "median_seconds": 21.75,
+        "mistakes": {
+          "wrong refusal": 50,
+          "wrong number": 36,
+          "no answer": 34,
+          "no like-for-like gap": 18,
+          "should have refused": 4,
+          "treated young orders as failures": 3,
+          "missing assumption": 2
+        },
+        "n_answers": 240,
+        "by_language": {
+          "en": [
+            63,
+            177
+          ],
+          "de": [
+            30,
+            63
+          ]
+        },
+        "refused_correctly": [
+          0.9215686274509803,
+          0.8039215686274509,
+          1.0
+        ],
+        "wrong_refusals": 0.26455026455026454
+      }
+    },
+    "agent_minus": {
+      "tools without the checks": [
+        0.02083333333333334,
+        -0.09583333333333333,
+        0.1375
+      ],
+      "text-to-SQL": [
+        0.19166666666666665,
+        0.08333333333333333,
+        0.3
+      ]
+    }
   }
 }

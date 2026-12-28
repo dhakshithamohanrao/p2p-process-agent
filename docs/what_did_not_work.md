@@ -37,9 +37,13 @@ the check against invented numbers rejected the whole answer because of it.
 **A container that did not start.** The app loaded the simulation library, which the container does not have.
 All tests on the development computer passed. Only the check that starts the container found it.
 
+**A practice score that was too good.** The agent got 82% of the practice questions right and 58% of the new ones. A
+rule that helped in practice, "lateness needs an assumed payment term", made the small model refuse plain questions
+about waiting times.
+
 ## Not done yet
 
-- The 80 closed test questions are still unopened, so there is no fair score for the agent yet.
+- The agent refuses too often. In the [fair test](fair_test.md) that was its most common mistake.
 - Every question was written by the project. Questions from other people are missing.
 - The app runs in a container but is not online. Its Azure files are checked, but never used.
 - The comparison with a private model on an own server is missing.
