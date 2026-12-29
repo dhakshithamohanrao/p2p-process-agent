@@ -51,6 +51,22 @@ Mistakes of the full agent, of 240 answers:
 Many wrong refusals share one reason: the model reads "how long is the wait until clearing" as a question about
 late payment, and then says that payment terms are missing.
 
+## 20 extra questions about the later features
+
+These came after the first 120, so they are reported apart. The full agent answered each once, on 29 December 2026, and got
+**8 of 20** right:
+
+| About | Right |
+|---|---:|
+| Early warning | 7 of 10 |
+| What-if simulation | 1 of 5 |
+| Whole orders instead of items | 0 of 5 |
+
+Four of the mistakes sounded right. Two of them gave the share of *items* with a price or quantity change (13%) when the
+question was about *orders* (18%). The simulation itself works, but the small model often cannot put its result into a
+sentence that passes the checks, or refuses. For these two topics, use the What if page and the
+[order view](order_view.md) instead of asking the agent.
+
 ## How it ran
 
 The answers were collected on 25 and 28 December 2026. The run stopped three times, twice because the computer ran
